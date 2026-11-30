@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: ${CORGA_DB_URL:jdbc:sqlserver://localhost:1433;databaseName=corga;encrypt=false}
+    username: ${CORGA_DB_USER:corga_user}
+    password: ${CORGA_DB_PASSWORD:conference}

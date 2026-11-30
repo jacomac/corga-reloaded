@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: corga
+  # Default: embedded, file-based HSQLDB so that the application runs out of the box.
+  # Switch to MySQL/MariaDB or MS SQL Server with the profiles "mysql" / "mssql" (see README).
+  datasource:
+    url: jdbc:hsqldb:file:./data/corgadb;shutdown=true
+    username: SA
+    password: ""
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  mail:
+    host: ${CORGA_SMTP_HOST:}
+    port: ${CORGA_SMTP_PORT:25}
+    username: ${CORGA_SMTP_USER:}
+    password: ${CORGA_SMTP_PASSWORD:}
+
+server:
+  port: 8080
+
+corga:
+  db:
+    # auto   = create schema + seed data when the database is empty (k_countries table missing)
+    # never  = never touch the schema (use the scripts in db/<server>/schema.sql and db/data.sql manually)
+    init: auto
+  conference:
+    name: International Workshop on Everything
+    organizing-institution: The Order of the Phoenix
+    place: Hogwarts
+    time: 1-3 June 2027
+    closing-date: 2027-03-01
+    deadline-for-reviews: 2027-04-01
+    notification-of-acceptance: 2027-04-15
+    registration-fee: "250 EUR"
+    registration-fee-student: "120 EUR"
+    payment-methods: Invoice,On Site,No Payment (Invited Speaker)
+    registration-options: Do you need help arranging accommodation?,Do you attend the tutorial?,Do you attend the social dinner?,Do you prefer vegetarian food?
+  mail:
+    administrator: admin@example.org
+    organizer: organizer@example.org
+    # When no SMTP host is configured, mails are only written to the log.
+  storage:
+    directory: ./data/files
+  upload:
+    allowed-extensions: pdf,ps,rtf,doc,docx,ppt,pptx,zip,tar,gz,tgz
+  security:
+    admin-user: admin
+    admin-password: change-me
+    token-secret: change-this-secret-before-production
+  # Public URL of the Angular application (used in links inside e-mails)
+  deployment-url: http://localhost:4200
+  cors-allowed-origins: http://localhost:4200

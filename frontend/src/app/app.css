@@ -1,0 +1,4 @@
+.spacer { flex: 1; }
+main { padding: 16px; max-width: 1200px; margin: 0 auto; }
+nav.admin { padding: 4px 16px; background: var(--mat-sys-surface-container); }
+a.active { font-weight: bold; text-decoration: underline; }
