@@ -1,0 +1,16 @@
+<h2>Views</h2>
+<mat-form-field><mat-label>View</mat-label>
+  <mat-select (selectionChange)="show($event.value)">
+    @for (n of names(); track n) { <mat-option [value]="n">{{ n }}</mat-option> }
+  </mat-select></mat-form-field>
+@if (result(); as t) {
+  <button mat-stroked-button (click)="csv(t.name)">Download CSV</button>
+  <div class="scroll"><table mat-table [dataSource]="t.rows">
+    @for (c of t.columns; track $index) {
+      <ng-container [matColumnDef]="'c' + $index"><th mat-header-cell *matHeaderCellDef>{{ c }}</th>
+        <td mat-cell *matCellDef="let r">{{ r[$index] }}</td></ng-container>
+    }
+    <tr mat-header-row *matHeaderRowDef="colIds()"></tr>
+    <tr mat-row *matRowDef="let r; columns: colIds()"></tr>
+  </table></div>
+}

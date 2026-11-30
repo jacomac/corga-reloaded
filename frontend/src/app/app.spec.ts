@@ -2,9 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { App } from './app';
-import { HomePage } from './home';
-import { Config } from './api';
+import { App } from './shell/app';
+import { HomePage } from './pages/home/home';
+import { Config, Paper } from './api';
+import { RegistrationPage } from './pages/registration/registration';
+import { SubmitPaperPage } from './pages/submit-paper/submit-paper';
 
 const conference: Config = {
   name: 'Conference on Discovery',
@@ -21,6 +23,63 @@ const conference: Config = {
   allowedFileExtensions: ['pdf'],
   contactEmail: 'conference@example.org',
 };
+
+describe('Submission confirmations', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [RegistrationPage, SubmitPaperPage],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+  });
+
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  function loadConfig() {
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/config').flush(conference);
+    http.expectOne('/api/countries').flush([]);
+  }
+
+  it('replaces the registration form with the shared accessible confirmation after success', () => {
+    const fixture = TestBed.createComponent(RegistrationPage);
+    fixture.detectChanges();
+    loadConfig();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('corga-confirmation')).toBeNull();
+    fixture.componentInstance.save();
+    TestBed.inject(HttpTestingController).expectOne('/api/registrations').flush({});
+    fixture.detectChanges();
+
+    const status = element.querySelector('corga-confirmation [role="status"]');
+    expect(status?.textContent).toContain('Thank you for your registration!');
+    expect(status?.textContent).toContain('A confirmation has been sent to your e-mail address.');
+    expect(status?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(element.querySelector('form')).toBeNull();
+  });
+
+  it.each([false, true])('shows the shared paper confirmation when editing is %s', (editing) => {
+    const fixture = TestBed.createComponent(SubmitPaperPage);
+    fixture.detectChanges();
+    loadConfig();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('corga-confirmation')).toBeNull();
+    const paper: Paper = {
+      paperId: 1, title: '<Research & discovery>', authors: 'A. Researcher',
+      acronym: '', paperAbstract: 'Abstract', submissionTime: '', submittingPersonId: 1,
+      paperFile: 'paper.pdf', lastUpdate: '',
+    };
+    fixture.componentInstance.editing.set(editing);
+    fixture.componentInstance.done.set(paper);
+    fixture.detectChanges();
+
+    const status = element.querySelector('corga-confirmation [role="status"]');
+    expect(status?.textContent).toContain(`Your paper "${paper.title}" has been ${editing ? 'updated' : 'submitted'}.`);
+    expect(status?.textContent).toContain('A confirmation has been sent to your e-mail address.');
+    expect(status?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(status?.querySelector('research')).toBeNull();
+    expect(element.querySelector('form')).toBeNull();
+  });
+});
 
 describe('App', () => {
   beforeEach(async () => {

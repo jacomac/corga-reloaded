@@ -48,8 +48,9 @@ limits, admin credentials, token secret, deployment URL/CORS). Without an SMTP h
 
 The default frontend reinterprets the legacy steel-blue header/footer and reuses the original
 corga logos and a vector-redrawn favicon (with a transparent background). Edit `frontend/public/theme.css` for
-colours, fonts, banner/logo imagery, and layout styling. Replace `frontend/src/app/layout/header.html`
-and `footer.html` to change the shared templates, then rebuild.
+colours, fonts, banner/logo imagery, and layout styling. Replace
+`frontend/src/app/shared/site-header/header.html` and
+`frontend/src/app/shared/site-footer/footer.html` to change the shared templates, then rebuild.
 See [frontend customisation](frontend/README.md#customise-a-deployment) for details, including
 external theme files that can be changed without rebuilding the JAR.
 

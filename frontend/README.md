@@ -26,11 +26,12 @@ Conference names, host, venue, dates, fees, and the contact address come from th
   The header and footer reference these separately from the optional organiser logo.
   Replace these files using the same names to change the images without editing templates.
   Update both favicon formats when supplying your own icon.
-- **Replace the template:** edit `src/app/layout/header.html` and `footer.html`, the Angular
+- **Replace the template:** edit `src/app/shared/site-header/header.html` and
+  `src/app/shared/site-footer/footer.html`, the Angular
   equivalents of the old JSP includes. Both receive `conference()`; header navigation and
   login/logout bindings live in `site-header.ts`. Keep the main navigation, logout action,
-  and the skip link/content target in `src/app/app.html`. Rebuild after changing HTML.
-- **Home page:** `src/app/home.html` and `home.css` are independent of the shared layout.
+  and the skip link/content target in `src/app/shell/app.html`. Rebuild after changing HTML.
+- **Home page:** `src/app/pages/home/home.html` and `home.scss` are independent of the shared layout.
   Application form/table styles live in `src/styles.css`, and Material tokens in
   `src/material-theme.scss`.
 
@@ -58,6 +59,27 @@ ng serve
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
 ## Code scaffolding
+
+Each Angular component has its own folder containing its TypeScript class, external HTML
+template, and SCSS stylesheet:
+
+- `src/app/pages/` contains routed pages, with administration pages under `pages/admin/`
+  (for example, `pages/admin/papers/papers.ts`, `.html`, and `.scss`).
+- `src/app/shared/` contains reusable sub-components, including the header and footer.
+- `src/app/shell/` contains the root application component.
+
+All application component selectors use the `corga-` prefix. The CLI defaults preserve
+this prefix, component folders, separate templates, and SCSS stylesheets
+for newly generated components. Generate pages under `pages/` and reusable components
+under `shared/`, for example `ng generate component pages/my-page`.
+Header/footer branding rules remain in `public/theme.css` so deployments can override
+them without rebuilding; their component SCSS files are available for application styles.
+
+Use `<corga-confirmation>Message text</corga-confirmation>` for persistent confirmations
+and informational notices, importing `Confirmation` from
+`src/app/shared/confirmation/confirmation`. It provides the
+shared info icon, themed box, and accessible status announcement. Keep transient
+action feedback in the existing Material snackbars.
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
 

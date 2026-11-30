@@ -1,0 +1,28 @@
+<h2>Participants</h2>
+<p><button mat-stroked-button (click)="badges()">Badges (selected, or all)</button></p>
+<table mat-table [dataSource]="rows()">
+  <ng-container matColumnDef="sel"><th mat-header-cell *matHeaderCellDef></th>
+    <td mat-cell *matCellDef="let r"><mat-checkbox (change)="toggle(r.person.personId, $event.checked)"></mat-checkbox></td></ng-container>
+  <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Name</th>
+    <td mat-cell *matCellDef="let r">{{ r.person.firstName }} {{ r.person.lastName }}<br><small>{{ r.person.organization }}</small></td></ng-container>
+  <ng-container matColumnDef="email"><th mat-header-cell *matHeaderCellDef>E-mail</th>
+    <td mat-cell *matCellDef="let r">{{ r.person.email }}<br><small>{{ r.person.city }}, {{ r.person.country }}</small></td></ng-container>
+  <ng-container matColumnDef="payment"><th mat-header-cell *matHeaderCellDef>Payment</th>
+    <td mat-cell *matCellDef="let r">{{ r.person.paymentMethod }}</td></ng-container>
+  <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th>
+    <td mat-cell *matCellDef="let r">
+      <button mat-button (click)="edit(r)">Edit</button>
+      <button mat-button (click)="invoice(r, false)">Invoice</button>
+      <button mat-button (click)="invoice(r, true)">Student invoice</button>
+      <button mat-button (click)="remove(r)">Delete</button></td></ng-container>
+  <tr mat-header-row *matHeaderRowDef="cols"></tr>
+  <tr mat-row *matRowDef="let r; columns: cols"></tr>
+</table>
+@if (editingId()) {
+  <h3>Edit participant {{ editingId() }}</h3>
+  <form [formGroup]="person" (ngSubmit)="save()">
+    <corga-person-form [group]="person" [countries]="countries()" />
+    <button mat-flat-button type="submit" [disabled]="person.invalid">Save</button>
+    <button mat-button type="button" (click)="editingId.set(0)">Cancel</button>
+  </form>
+}

@@ -1,0 +1,17 @@
+:host { display: block; }
+
+.confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  margin: 4px 0 8px;
+  border: 1px solid var(--corga-border);
+  border-left: 4px solid var(--corga-primary);
+  border-radius: 8px;
+  background: var(--corga-page);
+  line-height: 1.6;
+}
+
+.confirmation-content { min-width: 0; overflow-wrap: anywhere; }
+.confirmation-icon { flex: 0 0 24px; width: 24px; height: 24px; color: var(--corga-primary); }

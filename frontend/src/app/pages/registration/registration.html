@@ -1,0 +1,30 @@
+<mat-card>
+  <mat-card-header><mat-card-title>Registration</mat-card-title></mat-card-header>
+  <mat-card-content>
+    @if (done()) {
+      <corga-confirmation>
+        Thank you for your registration! A confirmation has been sent to your e-mail address.
+      </corga-confirmation>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <corga-person-form [group]="person" [countries]="countries()" />
+        <h3>Fee</h3>
+        <p>Regular fee: {{ config()?.registrationFee }} &nbsp; Student fee: {{ config()?.registrationFeeStudent }}</p>
+        <mat-checkbox formControlName="student">I am a student</mat-checkbox>
+        <p><mat-form-field><mat-label>Payment method</mat-label>
+          <mat-select formControlName="paymentMethod">
+            @for (m of config()?.paymentMethods; track m) { <mat-option [value]="m">{{ m }}</mat-option> }
+          </mat-select></mat-form-field></p>
+        @if (config()?.registrationOptions?.length) {
+          <h3>Options</h3>
+          @for (o of config()!.registrationOptions; track o; let i = $index) {
+            <mat-checkbox [checked]="chosen.has(i)" (change)="toggle(i, $event.checked)">{{ o }}</mat-checkbox><br>
+          }
+        }
+        <p><mat-checkbox formControlName="dataProtectionAccepted">
+          I agree that my data is stored and processed for organising this conference.</mat-checkbox></p>
+        <button mat-flat-button type="submit" [disabled]="form.invalid || busy()">Register</button>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,25 @@
+<h2>Papers</h2>
+<table mat-table [dataSource]="rows()">
+  <ng-container matColumnDef="paper"><th mat-header-cell *matHeaderCellDef>Paper</th>
+    <td mat-cell *matCellDef="let r"><b>{{ r.paper.title }}</b><br>{{ r.paper.authors }}<br>
+      <small>Submitted by {{ r.submitterName }} ({{ r.submitterEmail }}), {{ r.paper.submissionTime }}</small></td></ng-container>
+  <ng-container matColumnDef="reviews"><th mat-header-cell *matHeaderCellDef>Reviewers</th>
+    <td mat-cell *matCellDef="let r">
+      @for (v of r.reviews; track v.reviewId) {
+        <div>{{ v.reviewerName }} - {{ v.status }}{{ v.overallGrade ? ' (grade ' + v.overallGrade + ')' : '' }}
+          <button mat-button (click)="unassign(v.reviewerId, r.paper.paperId)">remove</button></div>
+      }
+      <mat-form-field subscriptSizing="dynamic"><mat-label>Assign reviewer</mat-label>
+        <mat-select (selectionChange)="assign($event.value, r.paper.paperId)">
+          @for (rv of reviewers(); track rv.personId) {
+            <mat-option [value]="rv.personId">{{ rv.firstName }} {{ rv.lastName }}</mat-option> }
+        </mat-select></mat-form-field></td></ng-container>
+  <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th>
+    <td mat-cell *matCellDef="let r">
+      <button mat-button (click)="api.download('/api/admin/papers/' + r.paper.paperId + '/file', r.paper.paperFile)">Download</button>
+      <button mat-button (click)="accept(r, true)">Accept</button>
+      <button mat-button (click)="accept(r, false)">Reject</button>
+      <button mat-button (click)="remove(r)">Delete</button></td></ng-container>
+  <tr mat-header-row *matHeaderRowDef="cols"></tr>
+  <tr mat-row *matRowDef="let r; columns: cols"></tr>
+</table>

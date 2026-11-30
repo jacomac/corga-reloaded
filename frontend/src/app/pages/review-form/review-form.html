@@ -1,0 +1,40 @@
+@if (data(); as d) {
+  <mat-card>
+    <mat-card-header><mat-card-title>{{ d.paper.title }}</mat-card-title>
+      <mat-card-subtitle>{{ d.paper.authors }}</mat-card-subtitle></mat-card-header>
+    <mat-card-content>
+      <h3>Abstract</h3>
+      <p class="abstract">{{ d.paper.paperAbstract }}</p>
+      <p><a mat-stroked-button [href]="fileUrl" target="_blank">Download paper</a></p>
+      <h3>Review</h3>
+      @if (readOnly()) { <p><i>This review has been completed and can no longer be changed.</i></p> }
+      @for (q of d.questions; track q.id) {
+        <div class="q"><b>{{ q.question }}</b><br>
+          @if (q.answers.length) {
+            @for (a of q.answers; track a.id) {
+              <mat-checkbox [disabled]="readOnly()" [checked]="selected(q.id) === a.id"
+                (change)="select(q.id, a.id, $event.checked)">{{ a.answer }}</mat-checkbox><br>
+            }
+          } @else {
+            <mat-form-field class="full"><textarea matInput rows="4" [disabled]="readOnly()"
+              [ngModel]="text(q.id)" (ngModelChange)="setText(q.id, $event)"></textarea></mat-form-field>
+          }
+        </div>
+      }
+      <mat-form-field class="full"><mat-label>Detailed comments to the author</mat-label>
+        <textarea matInput rows="6" [disabled]="readOnly()" [(ngModel)]="d.form.detailedCommentsToTheAuthor"></textarea></mat-form-field>
+      <mat-form-field class="full"><mat-label>Additional comments to the organisers</mat-label>
+        <textarea matInput rows="4" [disabled]="readOnly()" [(ngModel)]="d.form.additionalCommentsToTheOrganisers"></textarea></mat-form-field>
+      <mat-form-field><mat-label>Overall grade (1 = best ... 6)</mat-label>
+        <mat-select [disabled]="readOnly()" [(ngModel)]="d.form.overallGrade">
+          @for (g of [1, 2, 3, 4, 5, 6]; track g) { <mat-option [value]="g">{{ g }}</mat-option> }
+        </mat-select></mat-form-field>
+      <div class="actions">
+        <a mat-button [routerLink]="['/review', id]" [queryParams]="{ token }">Back</a>
+        @if (!readOnly()) {
+          <button mat-flat-button [disabled]="!d.form.overallGrade" (click)="save()">Submit review</button>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+} @else if (error()) { <p>{{ error() }}</p> }

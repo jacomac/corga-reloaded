@@ -1,0 +1,38 @@
+<h2>Programme publisher</h2>
+<p>Build the programme here and publish it; visitors see the published version on the Programme page.
+  Status: <b>{{ prog()?.published ? 'published' : 'not published' }}</b>
+  <button mat-flat-button (click)="publish()">Publish</button>
+  <button mat-button [disabled]="!prog()?.published" (click)="unpublish()">Unpublish</button></p>
+
+<mat-card>
+  <mat-card-header><mat-card-title>Add entry</mat-card-title></mat-card-header>
+  <mat-card-content class="add">
+    <mat-form-field class="wide"><mat-label>Paper / invited speech / break</mat-label>
+      <mat-select [(ngModel)]="selected">
+        @for (p of potential(); track p.type + p.id) {
+          <mat-option [value]="p">[{{ label(p.type) }}] {{ p.title }}{{ p.presenter ? ' - ' + p.presenter : '' }}</mat-option> }
+      </mat-select></mat-form-field>
+    <mat-form-field><mat-label>From (h:mm)</mat-label><input matInput [(ngModel)]="from" (ngModelChange)="saveDefaults()"></mat-form-field>
+    <mat-form-field><mat-label>Duration (h:mm)</mat-label><input matInput [(ngModel)]="duration" (ngModelChange)="saveDefaults()"></mat-form-field>
+    <button mat-flat-button [disabled]="!selected" (click)="add()">Add</button>
+  </mat-card-content>
+</mat-card>
+
+@for (d of prog()?.days; track d.day.dayId) {
+  <h3>Day: <input class="inline" [ngModel]="d.day.heading" (change)="heading(d.day.dayId, d.day.name, $any($event.target).value)"
+    placeholder="heading"></h3>
+  <table mat-table [dataSource]="d.entries">
+    <ng-container matColumnDef="from"><th mat-header-cell *matHeaderCellDef>From</th>
+      <td mat-cell *matCellDef="let e"><input class="time" [value]="e.from" (change)="update(e, { from: $any($event.target).value })"></td></ng-container>
+    <ng-container matColumnDef="to"><th mat-header-cell *matHeaderCellDef>To</th>
+      <td mat-cell *matCellDef="let e"><input class="time" [value]="e.to" (change)="update(e, { to: $any($event.target).value })"></td></ng-container>
+    <ng-container matColumnDef="presenter"><th mat-header-cell *matHeaderCellDef>Presenter</th>
+      <td mat-cell *matCellDef="let e"><input class="inline" [value]="e.presenter" (change)="update(e, { presenter: $any($event.target).value })"></td></ng-container>
+    <ng-container matColumnDef="title"><th mat-header-cell *matHeaderCellDef>Title</th>
+      <td mat-cell *matCellDef="let e"><input class="inline" [value]="e.title" (change)="update(e, { title: $any($event.target).value })"></td></ng-container>
+    <ng-container matColumnDef="del"><th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let e"><button mat-button (click)="remove(e)">Delete</button></td></ng-container>
+    <tr mat-header-row *matHeaderRowDef="cols"></tr>
+    <tr mat-row *matRowDef="let r; columns: cols"></tr>
+  </table>
+}

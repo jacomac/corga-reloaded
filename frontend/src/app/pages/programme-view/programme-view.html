@@ -1,0 +1,18 @@
+@if (programme(); as p) {
+  <h2>{{ p.conferenceName }}</h2>
+  <p>{{ p.conferenceTime }}, {{ p.place }}</p>
+  @for (d of p.days; track d.day.dayId) {
+    @if (d.day.heading || d.day.name) { <h3>{{ d.day.heading || d.day.name }}</h3> }
+    <table mat-table [dataSource]="d.entries">
+      <ng-container matColumnDef="time"><td mat-cell *matCellDef="let e">{{ e.from }} - {{ e.to }}</td></ng-container>
+      <ng-container matColumnDef="presenter"><td mat-cell *matCellDef="let e">{{ e.presenter }}</td></ng-container>
+      <ng-container matColumnDef="title"><td mat-cell *matCellDef="let e">
+        @if (e.refId && (e.entryType === 'paper' || e.entryType === 'invited_speech')) {
+          <a href="javascript:void(0)" (click)="open(e.id)">{{ e.title }}</a>
+        } @else { {{ e.title }} }</td></ng-container>
+      <tr mat-row *matRowDef="let r; columns: cols"></tr>
+    </table>
+  }
+} @else if (loaded()) {
+  <corga-confirmation>The programme has not been published yet.</corga-confirmation>
+}

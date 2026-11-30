@@ -1,0 +1,49 @@
+<mat-card>
+  <mat-card-header><mat-card-title>{{ editing() ? 'Update your paper' : 'Submit a paper' }}</mat-card-title></mat-card-header>
+  <mat-card-content>
+    @if (!editing() && !done()) {
+      <p>Already submitted? Enter your password to modify your submission:</p>
+      <div class="row">
+        <mat-form-field><mat-label>Paper password</mat-label>
+          <input matInput type="password" #pw (keyup.enter)="load(pw.value)"></mat-form-field>
+        <button mat-stroked-button type="button" (click)="load(pw.value)">Load submission</button>
+      </div>
+      <hr>
+    }
+    @if (done()) {
+      <corga-confirmation>
+        Thank you! Your paper "{{ done()!.title }}" has been {{ editing() ? 'updated' : 'submitted' }}.
+        A confirmation has been sent to your e-mail address.
+      </corga-confirmation>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <h3>Contact person</h3>
+        <corga-person-form [group]="person" [countries]="countries()" />
+        <h3>Paper</h3>
+        <div formGroupName="paper">
+          <mat-form-field class="full"><mat-label>Authors</mat-label><input matInput formControlName="authors"></mat-form-field>
+          <mat-form-field class="full"><mat-label>Title</mat-label><input matInput formControlName="title"></mat-form-field>
+          <mat-form-field class="full"><mat-label>Acronym (optional)</mat-label><input matInput formControlName="acronym"></mat-form-field>
+          <mat-form-field class="full"><mat-label>Abstract</mat-label>
+            <textarea matInput rows="8" formControlName="paperAbstract"></textarea></mat-form-field>
+          <mat-form-field><mat-label>Password (8 characters)</mat-label>
+            <input matInput type="password" maxlength="8" formControlName="password" [readonly]="editing()">
+            <mat-hint>Needed to modify your submission later</mat-hint></mat-form-field>
+          @if (!editing()) {
+            <mat-form-field><mat-label>Repeat password</mat-label>
+              <input matInput type="password" maxlength="8" formControlName="password2"></mat-form-field>
+          }
+        </div>
+        <p>
+          <input type="file" #f (change)="file = f.files?.[0] ?? null">
+          <br><small>Allowed: {{ config()?.allowedFileExtensions?.join(', ') }} (max. 10 MB)
+            @if (editing()) { - leave empty to keep the current file ({{ paper()?.paperFile }}) }</small>
+        </p>
+        <mat-checkbox formControlName="dataProtectionAccepted">
+          I agree that my data is stored and processed for organising this conference.</mat-checkbox>
+        <p><button mat-flat-button type="submit" [disabled]="form.invalid || busy()">
+          {{ editing() ? 'Update' : 'Submit' }}</button></p>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

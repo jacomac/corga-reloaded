@@ -1,14 +1,19 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './api';
-import { HomePage } from './home';
-import { SubmitPaperPage } from './submit-paper';
-import { RegistrationPage } from './registration';
-import { ProgrammeView } from './programme-view';
-import { ReviewFormPage, ReviewListPage } from './review';
-import {
-  AdminLoginPage, AdminPapersPage, AdminParticipantsPage, AdminRankingPage, AdminReviewersPage, AdminViewsPage,
-} from './admin';
-import { AdminProgrammePage, AdminSpeechesPage } from './admin-programme';
+import { HomePage } from './pages/home/home';
+import { SubmitPaperPage } from './pages/submit-paper/submit-paper';
+import { RegistrationPage } from './pages/registration/registration';
+import { ProgrammeView } from './pages/programme-view/programme-view';
+import { ReviewFormPage } from './pages/review-form/review-form';
+import { ReviewListPage } from './pages/review-list/review-list';
+import { AdminLoginPage } from './pages/admin/login/login';
+import { AdminPapersPage } from './pages/admin/papers/papers';
+import { AdminParticipantsPage } from './pages/admin/participants/participants';
+import { AdminRankingPage } from './pages/admin/ranking/ranking';
+import { AdminReviewersPage } from './pages/admin/reviewers/reviewers';
+import { AdminViewsPage } from './pages/admin/views/views';
+import { AdminProgrammePage } from './pages/admin/programme/programme';
+import { AdminSpeechesPage } from './pages/admin/speeches/speeches';
 
 export const routes: Routes = [
   { path: '', component: HomePage },

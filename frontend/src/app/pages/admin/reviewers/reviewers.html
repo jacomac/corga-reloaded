@@ -1,0 +1,26 @@
+<h2>Reviewers</h2>
+<table mat-table [dataSource]="rows()">
+  <ng-container matColumnDef="sel"><th mat-header-cell *matHeaderCellDef></th>
+    <td mat-cell *matCellDef="let r"><mat-checkbox (change)="toggle(r.personId, $event.checked)"></mat-checkbox></td></ng-container>
+  <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Name</th>
+    <td mat-cell *matCellDef="let r">{{ r.firstName }} {{ r.lastName }}<br><small>{{ r.organization }}</small></td></ng-container>
+  <ng-container matColumnDef="email"><th mat-header-cell *matHeaderCellDef>E-mail</th>
+    <td mat-cell *matCellDef="let r">{{ r.email }}</td></ng-container>
+  <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th>
+    <td mat-cell *matCellDef="let r">{{ r.status }}</td></ng-container>
+  <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th>
+    <td mat-cell *matCellDef="let r">
+      <button mat-button (click)="link(r.personId)">Show link</button>
+      <button mat-button (click)="remove(r)">Delete</button></td></ng-container>
+  <tr mat-header-row *matHeaderRowDef="cols"></tr>
+  <tr mat-row *matRowDef="let r; columns: cols"></tr>
+</table>
+<p><button mat-flat-button [disabled]="!selected.size" (click)="notify()">Notify selected reviewers by e-mail</button></p>
+@if (linkText()) { <p>Review link: <code>{{ linkText() }}</code></p> }
+<mat-expansion-panel>
+  <mat-expansion-panel-header>Add reviewer</mat-expansion-panel-header>
+  <form [formGroup]="person" (ngSubmit)="create()">
+    <corga-person-form [group]="person" [countries]="countries()" />
+    <button mat-flat-button type="submit" [disabled]="person.invalid">Add reviewer</button>
+  </form>
+</mat-expansion-panel>

@@ -1,0 +1,10 @@
+<mat-card class="narrow">
+  <mat-card-header><mat-card-title>Administration login</mat-card-title></mat-card-header>
+  <mat-card-content>
+    <mat-form-field class="full"><mat-label>User</mat-label><input matInput [(ngModel)]="user"></mat-form-field>
+    <mat-form-field class="full"><mat-label>Password</mat-label>
+      <input matInput type="password" [(ngModel)]="password" (keyup.enter)="login()"></mat-form-field>
+    @if (failed()) { <p class="err">Login failed.</p> }
+    <button mat-flat-button (click)="login()">Log in</button>
+  </mat-card-content>
+</mat-card>

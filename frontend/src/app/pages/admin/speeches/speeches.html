@@ -1,0 +1,24 @@
+<h2>Invited speeches</h2>
+<table mat-table [dataSource]="rows()">
+  <ng-container matColumnDef="title"><th mat-header-cell *matHeaderCellDef>Title</th>
+    <td mat-cell *matCellDef="let r">{{ r.title }}</td></ng-container>
+  <ng-container matColumnDef="speakers"><th mat-header-cell *matHeaderCellDef>Speakers</th>
+    <td mat-cell *matCellDef="let r">{{ r.speakers }}</td></ng-container>
+  <ng-container matColumnDef="contact"><th mat-header-cell *matHeaderCellDef>Contact</th>
+    <td mat-cell *matCellDef="let r">{{ r.contactEmail }}</td></ng-container>
+  <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th>
+    <td mat-cell *matCellDef="let r"><button mat-button (click)="edit(r)">Edit</button>
+      <button mat-button (click)="remove(r)">Delete</button></td></ng-container>
+  <tr mat-header-row *matHeaderRowDef="cols"></tr>
+  <tr mat-row *matRowDef="let r; columns: cols"></tr>
+</table>
+<h3>{{ id ? 'Edit speech' : 'New speech' }}</h3>
+<mat-form-field class="full"><mat-label>Title</mat-label><input matInput [(ngModel)]="form.title"></mat-form-field>
+<mat-form-field class="full"><mat-label>Speakers (max. 50 characters)</mat-label>
+  <input matInput maxlength="50" [(ngModel)]="form.speakers"></mat-form-field>
+<mat-form-field class="full"><mat-label>Abstract</mat-label>
+  <textarea matInput rows="5" [(ngModel)]="form.speechAbstract"></textarea></mat-form-field>
+<mat-form-field class="full"><mat-label>Contact e-mail (optional)</mat-label>
+  <input matInput [(ngModel)]="form.contactEmail"></mat-form-field>
+<button mat-flat-button [disabled]="!form.title" (click)="save()">Save</button>
+@if (id) { <button mat-button (click)="reset()">Cancel</button> }
