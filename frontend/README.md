@@ -71,6 +71,24 @@ The status reflects whether a public snapshot exists. Editing the draft does not
 unpublish or change that snapshot. Unpublish to remove it from the public programme
 page, then publish again when the updated draft is ready.
 
+### Live updates
+
+The public programme and publisher status update automatically across tabs and browsers
+using server-sent events at `/api/events`. RxJS subscribes to change notifications and
+reloads the relevant data; the publisher refreshes status only, so in-progress draft
+inputs are not overwritten. Connections are shared within a tab, closed when unused,
+and reconnect automatically. Reconnection reloads the latest state to recover missed
+changes. Connection and refresh failures are reported rather than shown as unpublication.
+
+The reusable `LiveUpdates.watch(resource)` stream provides the initial load and subsequent
+invalidations; `refresh(resource)` triggers a local retry. New reactive read-only views can
+combine it with `switchMap` and `takeUntilDestroyed`. Only programme publication is wired
+up so far; other pages are not automatically refreshed.
+
+Reverse proxies must allow streaming responses on `/api/events` without buffering.
+The server sends heartbeat comments every 25 seconds. Notifications contain only the
+public resource name, not programme drafts or other private data.
+
 ## Development server
 
 To start a local development server, run:

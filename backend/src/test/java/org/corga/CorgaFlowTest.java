@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 
 import java.util.Optional;
 
@@ -160,7 +161,15 @@ class CorgaFlowTest {
         mvc.perform(get("/api/programme")).andExpect(status().isNoContent());
         mvc.perform(get("/api/admin/programme").with(admin))
                 .andExpect(jsonPath("$.published").value(false));
+        var firstObserver = mvc.perform(get("/api/events")).andExpect(status().isOk())
+                .andExpect(request().asyncStarted()).andReturn();
+        var secondObserver = mvc.perform(get("/api/events")).andExpect(status().isOk())
+                .andExpect(request().asyncStarted()).andReturn();
         mvc.perform(post("/api/admin/programme/publish").with(admin)).andExpect(status().isOk());
+        assertEquals(1, firstObserver.getResponse().getContentAsString().lines()
+                .filter("data:programme"::equals).count());
+        assertEquals(1, secondObserver.getResponse().getContentAsString().lines()
+                .filter("data:programme"::equals).count());
         mvc.perform(get("/api/admin/programme").with(admin))
                 .andExpect(jsonPath("$.published").value(true));
         mvc.perform(get("/api/programme")).andExpect(status().isOk())
@@ -174,6 +183,8 @@ class CorgaFlowTest {
                 .andExpect(jsonPath("$.days[0].entries[0].from").value("9:05"));
         mvc.perform(get("/api/programme")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.days[0].entries[0].from").value("9:00"));
+        assertEquals(1, firstObserver.getResponse().getContentAsString().lines()
+                .filter("data:programme"::equals).count());
         mvc.perform(get("/api/programme/entries/" + entryId)).andExpect(jsonPath("$.abstractText").value("An abstract"));
         mvc.perform(delete("/api/admin/programme/entries/" + breakId).with(admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.published").value(true));
@@ -181,6 +192,12 @@ class CorgaFlowTest {
         mvc.perform(get("/api/admin/programme").with(admin))
                 .andExpect(jsonPath("$.published").value(false));
         mvc.perform(get("/api/programme")).andExpect(status().isNoContent());
+        assertEquals(2, firstObserver.getResponse().getContentAsString().lines()
+                .filter("data:programme"::equals).count());
+        assertEquals(2, secondObserver.getResponse().getContentAsString().lines()
+                .filter("data:programme"::equals).count());
+        firstObserver.getRequest().getAsyncContext().complete();
+        secondObserver.getRequest().getAsyncContext().complete();
         mvc.perform(delete("/api/admin/papers/" + paperId).with(admin)).andExpect(status().isOk());
         mvc.perform(get("/api/admin/papers").with(admin)).andExpect(jsonPath("$", hasSize(0)));
     }

@@ -28,13 +28,15 @@ public class ProgrammeService {
     private final FileStorageService files;
     private final CorgaProperties props;
     private final ObjectMapper mapper;
+    private final LiveUpdates updates;
 
     public ProgrammeService(ProgrammeRepository repo, FileStorageService files, CorgaProperties props,
-            ObjectMapper mapper) {
+            ObjectMapper mapper, LiveUpdates updates) {
         this.repo = repo;
         this.files = files;
         this.props = props;
         this.mapper = mapper;
+        this.updates = updates;
     }
 
     public Programme preview() {
@@ -54,6 +56,7 @@ public class ProgrammeService {
         Programme snapshot = new Programme(live.conferenceName(), live.conferenceTime(), live.place(),
                 live.days(), true);
         mapper.writeValue(files.programmeSnapshot().toFile(), snapshot);
+        updates.changed("programme");
         return snapshot;
     }
 
@@ -65,5 +68,6 @@ public class ProgrammeService {
 
     public void unpublish() throws IOException {
         Files.deleteIfExists(files.programmeSnapshot());
+        updates.changed("programme");
     }
 }

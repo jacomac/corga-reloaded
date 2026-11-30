@@ -13,6 +13,11 @@
       <tr mat-row *matRowDef="let r; columns: cols"></tr>
     </table>
   }
-} @else if (loaded()) {
+} @else if (loaded() && !error()) {
   <corga-info-box>The programme has not been published yet.</corga-info-box>
+}
+@if (error()) {
+  <p role="alert">The programme could not be refreshed: {{ error() }}
+    <button mat-button type="button" (click)="updates.refresh('programme')">Try again</button>
+  </p>
 }

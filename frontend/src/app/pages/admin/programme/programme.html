@@ -1,10 +1,10 @@
 <h2>Programme publisher</h2>
 <p>Build the programme here and publish it; visitors see the published version on the Programme page.</p>
 <div class="publish-controls">
-  <p>Status: <b>{{ prog()?.published ? 'published' : 'not published' }}</b></p>
-  <button mat-flat-button class="publish-action" type="button" [disabled]="!prog()"
-    (click)="prog()?.published ? unpublish() : publish()">
-    {{ prog()?.published ? 'Unpublish' : 'Publish' }}
+  <p>Status: <b>{{ published() === null ? 'checking...' : published() ? 'published' : 'not published' }}</b></p>
+  <button mat-flat-button class="publish-action" type="button" [disabled]="!prog() || published() === null"
+    (click)="published() ? unpublish() : publish()">
+    {{ published() ? 'Unpublish' : 'Publish' }}
   </button>
 </div>
 

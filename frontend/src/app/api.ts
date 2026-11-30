@@ -160,6 +160,7 @@ export class Api {
 
   // programme publisher
   progPreview = () => this.http.get<Programme>('/api/admin/programme');
+  publicationState = () => this.http.get<{ published: boolean }>('/api/admin/programme/published');
   potential = () => this.http.get<PotentialEntry[]>('/api/admin/programme/potential-entries');
   addEntry = (e: unknown) => this.http.post<Programme>('/api/admin/programme/entries', e);
   updateEntry = (id: number, e: unknown) => this.http.put<Programme>(`/api/admin/programme/entries/${id}`, e);
