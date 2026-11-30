@@ -1,2 +1,5 @@
 .add { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-top: 12px; } .wide { flex: 1 1 360px; }
 table { width: 100%; } .time { width: 70px; } .inline { width: 100%; box-sizing: border-box; font: inherit; padding: 4px; }
+.publish-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+.publish-controls p { margin: 0; }
+.publish-action { margin-left: auto; }

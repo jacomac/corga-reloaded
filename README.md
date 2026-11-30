@@ -28,6 +28,11 @@ An older JDK cannot compile records, text blocks, or switch arrows and can produ
 
 The schema keeps the original tables/columns. On start the schema and seed data are created automatically
 if `k_countries` is missing (disable with `corga.db.init=never`).
+Automatic setup also ensures that `papers.password` has a unique constraint, including
+on existing installations. Startup fails if duplicate stored passwords prevent this;
+resolve them explicitly rather than allowing a password to identify multiple papers.
+Sequential duplicate submissions and database constraint violations from concurrent
+submissions both return a clear "password already in use" error.
 
 | Server | How |
 |---|---|
@@ -36,6 +41,10 @@ if `k_countries` is missing (disable with `corga.db.init=never`).
 | MS SQL Server | `--spring.profiles.active=mssql`, same env variables |
 
 Manual setup scripts: `backend/src/main/resources/db/{hsqldb,mysql,mssql}/schema.sql` and `db/data.sql`.
+Existing installations with `corga.db.init=never` must apply
+`backend/src/main/resources/db/unique-paper-password.sql` once, after resolving any duplicate
+values. New schemas already include the constraint. Existing legacy plaintext paper
+passwords remain supported by the submission pre-check.
 Note: only HSQLDB has been tested; the MySQL and MSSQL scripts have not been run against real servers.
 
 ## Configuration

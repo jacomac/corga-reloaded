@@ -48,6 +48,29 @@ there. On other platforms use an absolute file URL such as `file:/opt/corga-site
 Reload the browser after editing the stylesheet (a hard reload may be needed for cached files).
 Angular templates are compiled, so replacing HTML requires `npm run build` and repackaging.
 
+## Paper submission
+
+For new paper submissions, **Generate password** fills both password fields with a
+cryptographically random eight-character password, displays it for one minute, and
+copies it to the clipboard. Generating again restarts the visibility timer. Browsers
+generally require HTTPS or localhost for clipboard access; if copying fails, the page
+reports the error and the password remains available to copy manually.
+Each password field also has its own visibility toggle, so it can be revealed or hidden
+manually, including after the one-minute automatic masking.
+
+The **Upload paper \*** field accepts a file through the chooser or drag and drop and
+displays the selected filename. A paper file is required for new submissions; replacing
+the current file remains optional when updating an existing submission.
+
+## Programme publisher
+
+The status stays on the left, with one action button on the right: **Publish** when
+the programme is unpublished, or **Unpublish** when it is published. The action is
+disabled until the current programme has loaded.
+The status reflects whether a public snapshot exists. Editing the draft does not
+unpublish or change that snapshot. Unpublish to remove it from the public programme
+page, then publish again when the updated draft is ready.
+
 ## Development server
 
 To start a local development server, run:
@@ -75,9 +98,9 @@ under `shared/`, for example `ng generate component pages/my-page`.
 Header/footer branding rules remain in `public/theme.css` so deployments can override
 them without rebuilding; their component SCSS files are available for application styles.
 
-Use `<corga-confirmation>Message text</corga-confirmation>` for persistent confirmations
-and informational notices, importing `Confirmation` from
-`src/app/shared/confirmation/confirmation`. It provides the
+Use `<corga-info-box>Message text</corga-info-box>` for persistent informational notices
+and success messages, importing `InfoBox` from
+`src/app/shared/info-box/info-box`. It provides the
 shared info icon, themed box, and accessible status announcement. Keep transient
 action feedback in the existing Material snackbars.
 

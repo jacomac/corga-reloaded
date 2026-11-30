@@ -1,2 +1,38 @@
 .full { width: 100%; }
 .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.password-row { margin-bottom: 20px; }
+.password-row mat-form-field { margin-right: 0; }
+.paper-upload { margin-bottom: 20px; }
+.paper-upload-label { display: block; font-weight: 600; margin-bottom: 8px; }
+.paper-drop-zone {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 10px;
+  border: 1px dashed var(--corga-muted);
+  border-radius: 8px;
+  background: var(--corga-page);
+}
+.paper-drop-zone:hover { border-color: var(--corga-primary); }
+.paper-drop-zone:focus-within { outline: 3px solid var(--corga-focus); outline-offset: 4px; }
+.paper-drop-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.paper-file-button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--corga-tint);
+  color: var(--corga-primary);
+}
+.paper-file-status { min-width: 0; overflow-wrap: anywhere; }
+.paper-file-button, .paper-file-status { pointer-events: none; }

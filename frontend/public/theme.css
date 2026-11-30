@@ -60,7 +60,8 @@
 .site-footer-inner { padding-block: 28px; justify-content: space-between; font-size: 12px; }
 .footer-heading { font-weight: 600; font-size: 14px; margin: 0 0 6px; }
 .corga-credit { display: inline-flex; flex-shrink: 0; }
-.corga-credit img { object-fit: contain; }
+.corga-credit img { object-fit: contain; opacity: .5; }
+.corga-credit:hover img, .corga-credit:focus-visible img { opacity: 1; }
 @media (max-width: 700px) {
   .site-masthead, .conference-banner-inner, .site-navigation-inner, .site-footer-inner { padding-inline: 16px; }
   .site-host, .conference-emblem { display: none; }

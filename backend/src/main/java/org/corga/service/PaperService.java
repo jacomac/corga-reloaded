@@ -11,12 +11,15 @@ import org.corga.model.Models.Person;
 import org.corga.model.Models.SubmissionRequest;
 import org.corga.repo.PaperRepository;
 import org.corga.repo.PeopleRepository;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class PaperService {
+
+    private static final String PASSWORD_IN_USE = "This password is already in use, please choose another one.";
 
     public record PaperAccess(Paper paper, Person person) {}
 
@@ -41,12 +44,17 @@ public class PaperService {
     public Paper submit(SubmissionRequest req, MultipartFile file) throws IOException {
         PaperInput p = req.paper();
         if (papers.findByPassword(tokens.passwordCandidates(p.password())).isPresent()) {
-            throw new IllegalArgumentException("This password is already in use, please choose another one.");
+            throw new IllegalArgumentException(PASSWORD_IN_USE);
         }
         String stored = files.storePaper(file);
         int personId = people.insert(req.person(), null);
         people.addRole(personId, Models.ROLE_SUBMITTER, null);
-        int paperId = papers.insert(personId, p, stored, tokens.storedPassword(p.password()));
+        int paperId;
+        try {
+            paperId = papers.insert(personId, p, stored, tokens.storedPassword(p.password()));
+        } catch (DuplicateKeyException e) {
+            throw new IllegalArgumentException(PASSWORD_IN_USE, e);
+        }
         notifySubmitter(req.person().email(), req.person().firstName(), req.person().lastName(), p, false);
         return papers.find(paperId).orElseThrow();
     }

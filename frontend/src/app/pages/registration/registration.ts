@@ -9,11 +9,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Api, Config, Country, errorText } from '../../api';
 import { PersonForm, personGroup } from '../../shared/person-form/person-form';
-import { Confirmation } from '../../shared/confirmation/confirmation';
+import { InfoBox } from '../../shared/info-box/info-box';
 
 @Component({
   imports: [ReactiveFormsModule, MatCardModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule,
-    MatSelectModule, PersonForm, Confirmation],
+    MatSelectModule, PersonForm, InfoBox],
   templateUrl: './registration.html',
   styleUrl: './registration.scss',
 })

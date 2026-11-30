@@ -11,10 +11,10 @@
       <hr>
     }
     @if (done()) {
-      <corga-confirmation>
+      <corga-info-box>
         Thank you! Your paper "{{ done()!.title }}" has been {{ editing() ? 'updated' : 'submitted' }}.
         A confirmation has been sent to your e-mail address.
-      </corga-confirmation>
+      </corga-info-box>
     } @else {
       <form [formGroup]="form" (ngSubmit)="save()">
         <h3>Contact person</h3>
@@ -26,19 +26,65 @@
           <mat-form-field class="full"><mat-label>Acronym (optional)</mat-label><input matInput formControlName="acronym"></mat-form-field>
           <mat-form-field class="full"><mat-label>Abstract</mat-label>
             <textarea matInput rows="8" formControlName="paperAbstract"></textarea></mat-form-field>
-          <mat-form-field><mat-label>Password (8 characters)</mat-label>
-            <input matInput type="password" maxlength="8" formControlName="password" [readonly]="editing()">
-            <mat-hint>Needed to modify your submission later</mat-hint></mat-form-field>
-          @if (!editing()) {
-            <mat-form-field><mat-label>Repeat password</mat-label>
-              <input matInput type="password" maxlength="8" formControlName="password2"></mat-form-field>
-          }
+          <div class="row password-row">
+            <mat-form-field subscriptSizing="dynamic"><mat-label>Password (8 characters)</mat-label>
+              <input matInput [type]="passwordVisible() ? 'text' : 'password'" maxlength="8"
+                formControlName="password" [readonly]="editing()">
+              <button mat-icon-button matSuffix type="button"
+                [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="passwordVisible()"
+                (click)="$event.stopPropagation(); passwordVisible.set(!passwordVisible())">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"
+                  fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  @if (passwordVisible()) { <path d="m3 3 18 18" /> }
+                </svg>
+              </button>
+              <button mat-icon-button matSuffix type="button" aria-label="Password help"
+                matTooltip="Needed to modify your submission later" matTooltipPosition="above"
+                #passwordHelp="matTooltip" (click)="$event.stopPropagation(); passwordHelp.show()">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+                  <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4m.1 3h.01"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </button>
+            </mat-form-field>
+            @if (!editing()) {
+              <mat-form-field subscriptSizing="dynamic"><mat-label>Repeat password</mat-label>
+                <input matInput [type]="repeatPasswordVisible() ? 'text' : 'password'" maxlength="8"
+                  formControlName="password2">
+                <button mat-icon-button matSuffix type="button"
+                  [attr.aria-label]="repeatPasswordVisible() ? 'Hide repeated password' : 'Show repeated password'"
+                  [attr.aria-pressed]="repeatPasswordVisible()"
+                  (click)="$event.stopPropagation(); repeatPasswordVisible.set(!repeatPasswordVisible())">
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"
+                    fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                    @if (repeatPasswordVisible()) { <path d="m3 3 18 18" /> }
+                  </svg>
+                </button>
+              </mat-form-field>
+              <button mat-stroked-button type="button" [disabled]="busy()" (click)="generatePassword()">Generate password</button>
+            }
+          </div>
         </div>
-        <p>
-          <input type="file" #f (change)="file = f.files?.[0] ?? null">
-          <br><small>Allowed: {{ config()?.allowedFileExtensions?.join(', ') }} (max. 10 MB)
+        <div class="paper-upload">
+          <label id="paper-file-label" class="paper-upload-label" for="paper-file">
+            Upload paper@if (!editing()) {<span aria-hidden="true"> *</span>}
+          </label>
+          <div class="paper-drop-zone" (dragover)="$event.preventDefault()" (drop)="dropPaper($event, f)">
+            <input id="paper-file" type="file" #f [required]="!editing()"
+              aria-labelledby="paper-file-label" aria-describedby="paper-file-hint"
+              (change)="file = f.files?.[0] ?? null">
+            <span class="paper-file-button" aria-hidden="true">Choose file</span>
+            <span class="paper-file-status" aria-live="polite">{{ file?.name ?? 'or drop it here' }}</span>
+          </div>
+          <small id="paper-file-hint">Allowed: {{ config()?.allowedFileExtensions?.join(', ') }} (max. 10 MB)
             @if (editing()) { - leave empty to keep the current file ({{ paper()?.paperFile }}) }</small>
-        </p>
+        </div>
         <mat-checkbox formControlName="dataProtectionAccepted">
           I agree that my data is stored and processed for organising this conference.</mat-checkbox>
         <p><button mat-flat-button type="submit" [disabled]="form.invalid || busy()">

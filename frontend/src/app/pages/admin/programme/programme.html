@@ -1,8 +1,12 @@
 <h2>Programme publisher</h2>
-<p>Build the programme here and publish it; visitors see the published version on the Programme page.
-  Status: <b>{{ prog()?.published ? 'published' : 'not published' }}</b>
-  <button mat-flat-button (click)="publish()">Publish</button>
-  <button mat-button [disabled]="!prog()?.published" (click)="unpublish()">Unpublish</button></p>
+<p>Build the programme here and publish it; visitors see the published version on the Programme page.</p>
+<div class="publish-controls">
+  <p>Status: <b>{{ prog()?.published ? 'published' : 'not published' }}</b></p>
+  <button mat-flat-button class="publish-action" type="button" [disabled]="!prog()"
+    (click)="prog()?.published ? unpublish() : publish()">
+    {{ prog()?.published ? 'Unpublish' : 'Publish' }}
+  </button>
+</div>
 
 <mat-card>
   <mat-card-header><mat-card-title>Add entry</mat-card-title></mat-card-header>

@@ -45,6 +45,7 @@ CREATE TABLE papers (
   paper_file VARCHAR(255) NOT NULL,
   last_update DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
   password VARCHAR(50) NOT NULL,
+  CONSTRAINT uq_papers_password UNIQUE (password),
   FOREIGN KEY (submitting_person_id) REFERENCES people(personId) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

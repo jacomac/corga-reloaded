@@ -46,7 +46,7 @@ public class ProgrammeService {
             days.add(new ProgrammeDay(d, byDay.getOrDefault(d.dayId(), List.of())));
         }
         var c = props.conference();
-        return new Programme(c.name(), c.time(), c.place(), days, false);
+        return new Programme(c.name(), c.time(), c.place(), days, Files.isRegularFile(files.programmeSnapshot()));
     }
 
     public Programme publish() throws IOException {

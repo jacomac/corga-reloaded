@@ -3,6 +3,9 @@ package org.corga;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -12,6 +15,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Optional;
+
+import org.corga.repo.PaperRepository;
 import org.corga.service.TokenService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +25,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -33,6 +42,8 @@ class CorgaFlowTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired TokenService tokens;
+    @Autowired JdbcTemplate jdbc;
+    @MockitoSpyBean PaperRepository papers;
 
     private static final String PERSON = """
             {"firstName":"Ada","lastName":"Lovelace","organization":"Analytical Engines","streetPO":"Main St 1",
@@ -57,7 +68,8 @@ class CorgaFlowTest {
                 .andExpect(jsonPath("$.paperId").exists()).andReturn().getResponse().getContentAsString();
         int paperId = json.readTree(res).get("paperId").asInt();
 
-        mvc.perform(multipart("/api/papers").file(data).file(file)).andExpect(status().isBadRequest());
+        mvc.perform(multipart("/api/papers").file(data).file(file)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("This password is already in use, please choose another one."));
         mvc.perform(post("/api/papers/access").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"password\":\"abcd1234\"}")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.paper.title").value("Notes on the Engine"))
@@ -146,15 +158,67 @@ class CorgaFlowTest {
                 .content("{\"name\":\"day 1\",\"heading\":\"Opening day\"}")).andExpect(status().isOk());
 
         mvc.perform(get("/api/programme")).andExpect(status().isNoContent());
+        mvc.perform(get("/api/admin/programme").with(admin))
+                .andExpect(jsonPath("$.published").value(false));
         mvc.perform(post("/api/admin/programme/publish").with(admin)).andExpect(status().isOk());
+        mvc.perform(get("/api/admin/programme").with(admin))
+                .andExpect(jsonPath("$.published").value(true));
         mvc.perform(get("/api/programme")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.days[0].day.heading").value("Opening day"))
                 .andExpect(jsonPath("$.days[0].entries.length()").value(2));
         int entryId = json.readTree(prog).get("days").get(0).get("entries").get(0).get("id").asInt();
+        mvc.perform(put("/api/admin/programme/entries/" + entryId).with(admin)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"from\":\"9:05\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.published").value(true))
+                .andExpect(jsonPath("$.days[0].entries[0].from").value("9:05"));
+        mvc.perform(get("/api/programme")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.days[0].entries[0].from").value("9:00"));
         mvc.perform(get("/api/programme/entries/" + entryId)).andExpect(jsonPath("$.abstractText").value("An abstract"));
-        mvc.perform(delete("/api/admin/programme/entries/" + breakId).with(admin)).andExpect(status().isOk());
+        mvc.perform(delete("/api/admin/programme/entries/" + breakId).with(admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.published").value(true));
         mvc.perform(delete("/api/admin/programme/publish").with(admin)).andExpect(status().isOk());
+        mvc.perform(get("/api/admin/programme").with(admin))
+                .andExpect(jsonPath("$.published").value(false));
+        mvc.perform(get("/api/programme")).andExpect(status().isNoContent());
         mvc.perform(delete("/api/admin/papers/" + paperId).with(admin)).andExpect(status().isOk());
         mvc.perform(get("/api/admin/papers").with(admin)).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    @Transactional
+    void duplicatePasswordIsRejectedEvenWhenPrecheckMissesIt() throws Exception {
+        doReturn(Optional.empty()).when(papers).findByPassword(anyList());
+        var data = new MockMultipartFile("data", "", MediaType.APPLICATION_JSON_VALUE, ("""
+                {"person":%s,"paper":{"authors":"Ada Lovelace","title":"Concurrent submission",
+                 "paperAbstract":"An abstract","password":"race1234"},"dataProtectionAccepted":true}""".formatted(PERSON))
+                .getBytes());
+        var first = new MockMultipartFile("file", "first.pdf", "application/pdf", "%PDF-1.4".getBytes());
+        var second = new MockMultipartFile("file", "second.pdf", "application/pdf", "%PDF-1.4".getBytes());
+        mvc.perform(multipart("/api/papers").file(data).file(first)).andExpect(status().isOk());
+        mvc.perform(multipart("/api/papers").file(data).file(second)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("This password is already in use, please choose another one."));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM papers WHERE password = ?",
+                Integer.class, tokens.storedPassword("race1234")));
+    }
+
+    @Test
+    @Transactional
+    void legacyPlaintextPasswordCannotBeReused() throws Exception {
+        var data = new MockMultipartFile("data", "", MediaType.APPLICATION_JSON_VALUE, ("""
+                {"person":%s,"paper":{"authors":"Ada Lovelace","title":"Legacy submission",
+                 "paperAbstract":"An abstract","password":"legacy12"},"dataProtectionAccepted":true}""".formatted(PERSON))
+                .getBytes());
+        var file = new MockMultipartFile("file", "legacy.pdf", "application/pdf", "%PDF-1.4".getBytes());
+        String response = mvc.perform(multipart("/api/papers").file(data).file(file)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        int paperId = json.readTree(response).get("paperId").asInt();
+        jdbc.update("UPDATE papers SET password = ? WHERE paperId = ?", "legacy12", paperId);
+
+        mvc.perform(post("/api/papers/access").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"password\":\"legacy12\"}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.paper.paperId").value(paperId));
+        mvc.perform(multipart("/api/papers").file(data).file(file)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("This password is already in use, please choose another one."));
     }
 }

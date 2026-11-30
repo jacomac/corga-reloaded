@@ -14,13 +14,13 @@ describe('ProgrammeView', () => {
     const fixture = TestBed.createComponent(ProgrammeView);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('corga-confirmation')).toBeNull();
+    expect(element.querySelector('corga-info-box')).toBeNull();
 
     TestBed.inject(HttpTestingController).expectOne('/api/programme')
       .flush(null, { status: 204, statusText: 'No Content' });
     fixture.detectChanges();
 
-    const status = element.querySelector('corga-confirmation [role="status"]');
+    const status = element.querySelector('corga-info-box [role="status"]');
     expect(status?.textContent).toContain('The programme has not been published yet.');
     expect(status?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });

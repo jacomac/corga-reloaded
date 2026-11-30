@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -6,16 +6,17 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Api, Country, Config, Paper, errorText } from '../../api';
 import { PersonForm, personGroup } from '../../shared/person-form/person-form';
-import { Confirmation } from '../../shared/confirmation/confirmation';
+import { InfoBox } from '../../shared/info-box/info-box';
 
 @Component({
-  imports: [ReactiveFormsModule, MatCardModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, PersonForm, Confirmation],
+  imports: [ReactiveFormsModule, MatCardModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatTooltipModule, PersonForm, InfoBox],
   templateUrl: './submit-paper.html',
   styleUrl: './submit-paper.scss',
 })
-export class SubmitPaperPage implements OnInit {
+export class SubmitPaperPage implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private api = inject(Api);
   private snack = inject(MatSnackBar);
@@ -25,8 +26,11 @@ export class SubmitPaperPage implements OnInit {
   paper = signal<Paper | null>(null);
   done = signal<Paper | null>(null);
   busy = signal(false);
+  passwordVisible = signal(false);
+  repeatPasswordVisible = signal(false);
   file: File | null = null;
   private password = '';
+  private passwordVisibilityTimer?: ReturnType<typeof setTimeout>;
 
   person = personGroup(this.fb);
   form = this.fb.group({
@@ -45,9 +49,53 @@ export class SubmitPaperPage implements OnInit {
     this.api.config().subscribe((c) => this.config.set(c));
   }
 
+  ngOnDestroy() {
+    this.hidePassword();
+  }
+
+  async generatePassword() {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    const password = Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
+    this.form.controls.paper.patchValue({ password, password2: password });
+    clearTimeout(this.passwordVisibilityTimer);
+    this.passwordVisible.set(true);
+    this.repeatPasswordVisible.set(true);
+    this.passwordVisibilityTimer = setTimeout(() => this.hidePassword(), 60_000);
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard access is unavailable in this browser.');
+      }
+      await navigator.clipboard.writeText(password);
+      this.snack.open('Proposed password copied to clipboard', 'OK', { duration: 4000 });
+    } catch (e) {
+      this.snack.open(`Could not copy the generated password. Please copy it manually. ${errorText(e)}`,
+        'OK', { duration: 6000 });
+    }
+  }
+
+  private hidePassword() {
+    clearTimeout(this.passwordVisibilityTimer);
+    this.passwordVisible.set(false);
+    this.repeatPasswordVisible.set(false);
+  }
+
+  dropPaper(event: DragEvent, input: HTMLInputElement) {
+    event.preventDefault();
+    const files = event.dataTransfer?.files;
+    if (!files?.length) {
+      this.snack.open('Please drop a paper file.', 'OK', { duration: 4000 });
+      return;
+    }
+    input.files = files;
+    this.file = files[0];
+  }
+
   load(password: string) {
     this.api.access(password).subscribe({
       next: ({ paper, person }) => {
+        this.hidePassword();
         this.password = password;
         this.paper.set(paper);
         this.editing.set(true);

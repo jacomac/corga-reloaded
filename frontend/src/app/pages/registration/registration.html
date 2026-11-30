@@ -2,9 +2,9 @@
   <mat-card-header><mat-card-title>Registration</mat-card-title></mat-card-header>
   <mat-card-content>
     @if (done()) {
-      <corga-confirmation>
+      <corga-info-box>
         Thank you for your registration! A confirmation has been sent to your e-mail address.
-      </corga-confirmation>
+      </corga-info-box>
     } @else {
       <form [formGroup]="form" (ngSubmit)="save()">
         <corga-person-form [group]="person" [countries]="countries()" />

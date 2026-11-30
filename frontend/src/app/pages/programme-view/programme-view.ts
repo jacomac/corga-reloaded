@@ -4,11 +4,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableModule } from '@angular/material/table';
 import { Api, Programme } from '../../api';
-import { Confirmation } from '../../shared/confirmation/confirmation';
+import { InfoBox } from '../../shared/info-box/info-box';
 
 @Component({
   selector: 'corga-programme-view',
-  imports: [MatTableModule, MatButtonModule, Confirmation],
+  imports: [MatTableModule, MatButtonModule, InfoBox],
   templateUrl: './programme-view.html',
   styleUrl: './programme-view.scss',
 })

@@ -22,7 +22,7 @@ server:
 
 corga:
   db:
-    # auto   = create schema + seed data when the database is empty (k_countries table missing)
+    # auto   = create schema + seed data if empty and ensure paper password uniqueness
     # never  = never touch the schema (use the scripts in db/<server>/schema.sql and db/data.sql manually)
     init: auto
   conference:

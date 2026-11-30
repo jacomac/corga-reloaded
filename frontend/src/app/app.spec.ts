@@ -45,12 +45,12 @@ describe('Submission confirmations', () => {
     fixture.detectChanges();
     loadConfig();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('corga-confirmation')).toBeNull();
+    expect(element.querySelector('corga-info-box')).toBeNull();
     fixture.componentInstance.save();
     TestBed.inject(HttpTestingController).expectOne('/api/registrations').flush({});
     fixture.detectChanges();
 
-    const status = element.querySelector('corga-confirmation [role="status"]');
+    const status = element.querySelector('corga-info-box [role="status"]');
     expect(status?.textContent).toContain('Thank you for your registration!');
     expect(status?.textContent).toContain('A confirmation has been sent to your e-mail address.');
     expect(status?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
@@ -62,7 +62,7 @@ describe('Submission confirmations', () => {
     fixture.detectChanges();
     loadConfig();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('corga-confirmation')).toBeNull();
+    expect(element.querySelector('corga-info-box')).toBeNull();
     const paper: Paper = {
       paperId: 1, title: '<Research & discovery>', authors: 'A. Researcher',
       acronym: '', paperAbstract: 'Abstract', submissionTime: '', submittingPersonId: 1,
@@ -72,7 +72,7 @@ describe('Submission confirmations', () => {
     fixture.componentInstance.done.set(paper);
     fixture.detectChanges();
 
-    const status = element.querySelector('corga-confirmation [role="status"]');
+    const status = element.querySelector('corga-info-box [role="status"]');
     expect(status?.textContent).toContain(`Your paper "${paper.title}" has been ${editing ? 'updated' : 'submitted'}.`);
     expect(status?.textContent).toContain('A confirmation has been sent to your e-mail address.');
     expect(status?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');

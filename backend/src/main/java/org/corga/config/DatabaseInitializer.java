@@ -4,6 +4,10 @@ import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.sql.DataSource;
 
@@ -16,7 +20,7 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Component;
 
 /**
- * Creates the (unchanged) corga schema and its seed data on an empty database.
+ * Creates the corga schema and seed data on an empty database and enforces unique paper passwords.
  * The dialect is derived from the JDBC URL; the scripts live in db/&lt;dialect&gt;/schema.sql and db/data.sql
  * and can equally be executed by hand.
  */
@@ -39,16 +43,42 @@ public class DatabaseInitializer implements ApplicationRunner {
             return;
         }
         try (Connection con = dataSource.getConnection()) {
-            if (tableExists(con, "k_countries")) {
+            if (!tableExists(con, "k_countries")) {
+                String dialect = dialect(con.getMetaData().getURL());
+                log.info("Empty database detected - creating corga schema ({})", dialect);
+                var populator = new ResourceDatabasePopulator(
+                        new ClassPathResource("db/" + dialect + "/schema.sql"),
+                        new ClassPathResource("db/data.sql"));
+                populator.setSqlScriptEncoding("UTF-8");
+                populator.populate(con);
+            }
+            ensureUniquePaperPasswords(con);
+        }
+    }
+
+    private static void ensureUniquePaperPasswords(Connection con) throws SQLException {
+        for (String table : new String[] {"papers", "PAPERS"}) {
+            Map<String, List<String>> indexes = new HashMap<>();
+            try (ResultSet rs = con.getMetaData().getIndexInfo(con.getCatalog(), null, table, true, false)) {
+                while (rs.next()) {
+                    String index = rs.getString("INDEX_NAME");
+                    String column = rs.getString("COLUMN_NAME");
+                    if (index != null && column != null) {
+                        indexes.computeIfAbsent(index, key -> new ArrayList<>()).add(column);
+                    }
+                }
+            }
+            if (indexes.values().stream().anyMatch(columns ->
+                    columns.size() == 1 && "password".equalsIgnoreCase(columns.getFirst()))) {
                 return;
             }
-            String dialect = dialect(con.getMetaData().getURL());
-            log.info("Empty database detected - creating corga schema ({})", dialect);
-            var populator = new ResourceDatabasePopulator(
-                    new ClassPathResource("db/" + dialect + "/schema.sql"),
-                    new ClassPathResource("db/data.sql"));
-            populator.setSqlScriptEncoding("UTF-8");
-            populator.populate(con);
+        }
+        log.info("Adding unique paper password constraint");
+        try (var statement = con.createStatement()) {
+            statement.executeUpdate("ALTER TABLE papers ADD CONSTRAINT uq_papers_password UNIQUE (password)");
+        } catch (SQLException e) {
+            throw new IllegalStateException("Cannot enforce unique paper passwords. Resolve duplicate values in "
+                    + "papers.password and check schema permissions before restarting.", e);
         }
     }
 
