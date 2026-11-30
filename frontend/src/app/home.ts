@@ -1,26 +1,25 @@
 import { Component, inject, signal } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
-import { Api, Config } from './api';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { Api, Config, errorText } from './api';
 
 @Component({
-  imports: [MatCardModule],
-  template: `
-    @if (c(); as c) {
-      <mat-card>
-        <mat-card-header><mat-card-title>{{ c.name }}</mat-card-title>
-          <mat-card-subtitle>{{ c.organizingInstitution }}</mat-card-subtitle></mat-card-header>
-        <mat-card-content>
-          <p>{{ c.time }}, {{ c.place }}</p>
-          <ul>
-            <li>Paper submission deadline: {{ c.closingDate }}</li>
-            <li>Notification of acceptance: {{ c.notificationOfAcceptance }}</li>
-            <li>Registration fee: {{ c.registrationFee }} (students: {{ c.registrationFeeStudent }})</li>
-          </ul>
-        </mat-card-content>
-      </mat-card>
-    }`,
+  imports: [RouterLink, MatButtonModule],
+  templateUrl: './home.html',
+  styleUrl: './home.css',
 })
 export class HomePage {
+  private api = inject(Api);
   c = signal<Config | null>(null);
-  constructor() { inject(Api).config().subscribe((c) => this.c.set(c)); }
+  error = signal('');
+
+  constructor() { this.load(); }
+
+  load() {
+    this.error.set('');
+    this.api.config().subscribe({
+      next: (c) => this.c.set(c),
+      error: (e: unknown) => this.error.set(errorText(e)),
+    });
+  }
 }

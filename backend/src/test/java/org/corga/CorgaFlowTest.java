@@ -40,6 +40,8 @@ class CorgaFlowTest {
 
     @Test
     void fullWorkflow() throws Exception {
+        mvc.perform(get("/api/config")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.contactEmail").value("admin@example.org"));
         mvc.perform(get("/api/countries")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()", greaterThan(200)))
                 .andExpect(jsonPath("$[?(@.country=='Angola')]").exists());

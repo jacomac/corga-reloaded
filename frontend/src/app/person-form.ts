@@ -49,7 +49,7 @@ export function personGroup(fb: FormBuilder): FormGroup {
       <mat-form-field><mat-label>Phone</mat-label><input matInput formControlName="phone"></mat-form-field>
       <mat-form-field><mat-label>Fax</mat-label><input matInput formControlName="fax"></mat-form-field>
     </div>`,
-  styles: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: 16px; }`,
+  styles: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); column-gap: 16px; }`,
 })
 export class PersonForm {
   @Input({ required: true }) group!: FormGroup;

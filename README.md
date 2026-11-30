@@ -18,6 +18,12 @@ java -jar target/corga-backend-3.0.0-SNAPSHOT.jar   # http://localhost:8080
 
 Development: `mvn spring-boot:run` in `backend/` and `npm start` in `frontend/` (http://localhost:4200, proxies `/api`).
 
+### Java setup on Windows (PowerShell)
+
+Maven must run with **JDK 21 or newer**. Check `mvn -version` for the
+Java version Maven actually uses; the compiler's `release 21` log line alone does not confirm this.
+An older JDK cannot compile records, text blocks, or switch arrows and can produce misleading syntax errors.
+
 ## Database
 
 The schema keeps the original tables/columns. On start the schema and seed data are created automatically
@@ -37,6 +43,15 @@ Note: only HSQLDB has been tested; the MySQL and MSSQL scripts have not been run
 See `backend/src/main/resources/application.yml` (`corga.*`: conference data, mail/SMTP, file storage, upload
 limits, admin credentials, token secret, deployment URL/CORS). Without an SMTP host, mails are only logged.
 **Change the admin password (default admin/change-me) and the token secret before production use.**
+
+## Branding and templates
+
+The default frontend reinterprets the legacy steel-blue header/footer and reuses the original
+corga logos and a vector-redrawn favicon (with a transparent background). Edit `frontend/public/theme.css` for
+colours, fonts, banner/logo imagery, and layout styling. Replace `frontend/src/app/layout/header.html`
+and `footer.html` to change the shared templates, then rebuild.
+See [frontend customisation](frontend/README.md#customise-a-deployment) for details, including
+external theme files that can be changed without rebuilding the JAR.
 
 ## Usage overview
 

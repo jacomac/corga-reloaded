@@ -59,7 +59,7 @@ import { PersonForm, personGroup } from './person-form';
         }
       </mat-card-content>
     </mat-card>`,
-  styles: `.full { width: 100%; } .row { display: flex; gap: 16px; align-items: center; }`,
+  styles: `.full { width: 100%; } .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }`,
 })
 export class SubmitPaperPage implements OnInit {
   private fb = inject(FormBuilder);

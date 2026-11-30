@@ -1,0 +1,63 @@
+:host { display: block; }
+.hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; padding: 8px 0 40px; border-bottom: 1px solid var(--corga-border); }
+.hero .eyebrow { display: flex; align-items: center; gap: 12px; }
+.small-line { width: 24px; height: 1px; background: currentColor; flex-shrink: 0; }
+h1 { font-size: clamp(36px, 4vw, 54px); line-height: 1.1; letter-spacing: -1.7px; margin: 0 0 24px; }
+.hero-description { color: var(--corga-muted); font-size: 16px; line-height: 1.8; margin-bottom: 28px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions span { margin-left: 14px; }
+.conference-summary { padding: 28px 32px; border: 1px solid var(--corga-border); border-top: 3px solid var(--corga-primary); border-radius: 4px 4px 12px 12px; background: var(--corga-surface); }
+.conference-summary h2 { font-size: 26px; overflow-wrap: anywhere; }
+.conference-summary dl { margin: 20px 0 0; }
+.conference-summary dl > div { display: grid; grid-template-columns: 75px 1fr; gap: 12px; padding-top: 12px; font-size: 13px; }
+.participate { margin: 40px 0 32px; }
+.section-heading { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 24px; }
+.eyebrow { margin-bottom: 12px; }
+h2 { font-size: 30px; margin: 0; }
+.section-heading > p { font-size: 13px; color: var(--corga-muted); margin: 0 0 3px; }
+.journey-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.journey-card { display: flex; flex-direction: column; padding: 26px; border: 1px solid var(--corga-border); border-radius: 12px; background: var(--corga-surface); color: var(--corga-ink); text-decoration: none; transition: border-color .2s, transform .2s; }
+.journey-card:hover { border-color: var(--corga-primary); transform: translateY(-3px); text-decoration: none; }
+.card-top { display: flex; align-items: center; justify-content: space-between; }
+.card-number { font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--corga-muted); }
+.card-arrow { font-size: 20px; color: var(--corga-primary); }
+.journey-card h3 { font: 25px/1.2 var(--corga-heading-font); margin: 26px 0 12px; }
+.journey-card p { color: var(--corga-muted); font-size: 13px; line-height: 1.8; margin-bottom: 24px; }
+.card-link { display: flex; justify-content: space-between; margin-top: auto; font-size: 12px; font-weight: 600; color: var(--corga-primary); }
+.details-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; }
+.dates-panel { padding: 28px 12px 12px 0; }
+.dates { margin: 24px 0 0; }
+.dates > div { display: flex; justify-content: space-between; gap: 20px; padding: 17px 0; border-top: 1px solid var(--corga-border); font-size: 13px; }
+dt { color: var(--corga-muted); }
+dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.date-dot { display: inline-block; width: 6px; height: 6px; margin: 0 10px 2px 0; border-radius: 50%; background: var(--corga-primary); }
+.fees-panel { padding: 28px 32px; border-radius: 12px; background: var(--corga-tint); }
+.fees { margin: 24px 0; }
+.fees > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 13px; }
+.fees dd { font: 22px var(--corga-heading-font); color: var(--corga-primary); }
+.fees-panel > a { font-size: 12px; font-weight: 600; }
+.fees-panel > a span { margin-left: 12px; }
+.load-state { padding: 70px 0; max-width: 650px; }
+@media (max-width: 900px) {
+  .hero { gap: 28px; }
+  .journey-card { padding: 20px; }
+  .section-heading > p { max-width: 220px; }
+}
+@media (max-width: 700px) {
+  .hero, .journey-grid, .details-grid { grid-template-columns: 1fr; }
+  .hero { padding-bottom: 28px; gap: 32px; }
+  .section-heading { display: block; }
+  .section-heading > p { max-width: none; margin-top: 16px; }
+  .participate { margin-top: 36px; }
+  .journey-card h3 { margin-top: 20px; }
+  .dates-panel { padding-right: 0; }
+}
+@media (max-width: 400px) {
+  .fees-panel, .conference-summary { padding: 24px; }
+  .dates > div { flex-direction: column; gap: 4px; }
+  .desktop-break { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-card { transition: none; }
+  .journey-card:hover { transform: none; }
+}

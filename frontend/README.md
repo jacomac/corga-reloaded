@@ -2,6 +2,51 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
+## Design
+
+The default design is a responsive interpretation of the legacy `header.jsp` and `footer.jsp`:
+a steel-blue conference banner, navigation strip, organiser contact, and corga attribution.
+Conference names, host, venue, dates, fees, and the contact address come from the backend's
+`corga.conference.*` and `corga.mail.administrator` configuration, not hard-coded demo text.
+
+### Customise a deployment
+
+- **Colours, fonts, width, header/footer styling:** edit `public/theme.css`. This is a plain
+  stylesheet copied unchanged to `dist/frontend/browser/theme.css`; no Sass or Angular knowledge
+  is needed. Its CSS variables also theme Material buttons, fields, cards, and tables.
+- **Your logo/banner:** place images in `public/` alongside `theme.css` and set
+  `--corga-logo-display: block; --corga-logo-image: url('./logo.svg');` and/or
+  `--corga-banner-image: url('./banner.jpg');`. Images are decorative; keep the visible
+  conference name/host as accessible text. Adjust `--corga-banner-text` for contrast.
+  Hide the default ornament with `.conference-emblem { display: none; }`.
+- **Corga identity:** `public/corga-logo.jpg` and `corga-powered-by.png` reuse the
+  original logos. `public/favicon.svg` is a clean vector redraw of the legacy icon
+  with transparent padding and smooth edges. Browsers prefer the SVG; `favicon.ico`
+  contains 16, 32, 48, and 64 pixel PNG versions as a fallback.
+  The header and footer reference these separately from the optional organiser logo.
+  Replace these files using the same names to change the images without editing templates.
+  Update both favicon formats when supplying your own icon.
+- **Replace the template:** edit `src/app/layout/header.html` and `footer.html`, the Angular
+  equivalents of the old JSP includes. Both receive `conference()`; header navigation and
+  login/logout bindings live in `site-header.ts`. Keep the main navigation, logout action,
+  and the skip link/content target in `src/app/app.html`. Rebuild after changing HTML.
+- **Home page:** `src/app/home.html` and `home.css` are independent of the shared layout.
+  Application form/table styles live in `src/styles.css`, and Material tokens in
+  `src/material-theme.scss`.
+
+For **branding changes without rebuilding the JAR**, put a copy of `theme.css` and your
+images in an external directory, for example `C:\corga-site\`, and launch Spring Boot with:
+
+```powershell
+java -jar backend\target\corga-backend-3.0.0-SNAPSHOT.jar --spring.web.resources.static-locations=file:C:/corga-site/,classpath:/static/
+```
+
+The trailing slash is required on the file URL. The external directory is searched first;
+keep `classpath:/static/` so the bundled Angular app is still served. Only put public files
+there. On other platforms use an absolute file URL such as `file:/opt/corga-site/`.
+Reload the browser after editing the stylesheet (a hard reload may be needed for cached files).
+Angular templates are compiled, so replacing HTML requires `npm run build` and repackaging.
+
 ## Development server
 
 To start a local development server, run:

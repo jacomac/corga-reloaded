@@ -1,0 +1,76 @@
+/*
+ * Deployment theme: edit this file without changing Angular components.
+ * Image URLs are relative to this file, e.g. url('./my-conference-banner.jpg').
+ * For different markup, replace src/app/layout/header.html and footer.html,
+ * then rebuild the frontend. See README.md for deployment instructions.
+ */
+:root {
+  --corga-primary: #315f84;
+  --corga-on-primary: #ffffff;
+  --corga-ink: #253b4d;
+  --corga-muted: #5b6d7d;
+  --corga-page: #f3f6f9;
+  --corga-surface: #ffffff;
+  --corga-tint: #e7f0f7;
+  --corga-border: #d7e2eb;
+  --corga-field: #f0f4f8;
+  --corga-accent: #a16d36;
+  --corga-focus: #a16d36;
+  --corga-banner-start: #edf4fa;
+  --corga-banner-end: #c4d9ed;
+  --corga-banner-text: #253b4d;
+  --corga-banner-image: none;
+  --corga-logo-image: none;
+  --corga-logo-display: none;
+  --corga-font: 'Segoe UI', Arial, sans-serif;
+  --corga-heading-font: Georgia, 'Times New Roman', serif;
+  --corga-content-width: 1200px;
+}
+
+.site-header { border-top: 4px solid var(--corga-primary); background: var(--corga-surface); }
+.site-masthead, .conference-banner-inner, .site-navigation-inner, .site-footer-inner {
+  max-width: var(--corga-content-width); margin: auto; padding-inline: 32px;
+  display: flex; align-items: center; gap: 24px;
+}
+.site-masthead { padding-block: 18px; justify-content: space-between; }
+.site-brand { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 700; letter-spacing: -1.5px; line-height: 1; text-decoration: none; }
+.site-brand span { border-left: 1px solid var(--corga-border); padding-left: 16px; color: var(--corga-muted); font-size: 10px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; }
+.site-brand-logo { object-fit: contain; border-radius: 6px; }
+.site-host { font-size: 12px; color: var(--corga-muted); }
+.conference-banner { background-color: var(--corga-banner-start); background-image: var(--corga-banner-image), linear-gradient(110deg, var(--corga-banner-start), var(--corga-banner-end)); background-position: center; background-size: cover; color: var(--corga-banner-text); }
+.conference-banner-inner { min-height: 210px; padding-block: 36px; justify-content: space-between; }
+.conference-identity { min-width: 0; }
+.conference-identity .eyebrow { color: inherit; margin-bottom: 12px; opacity: .8; }
+.conference-name { font-family: var(--corga-heading-font); font-size: clamp(26px, 3.5vw, 42px); line-height: 1.18; letter-spacing: -.7px; margin: 0 0 14px; max-width: 780px; overflow-wrap: anywhere; }
+.conference-location { font-size: 14px; margin: 0; }
+.conference-location span { padding-inline: 10px; }
+.conference-logo { display: var(--corga-logo-display); flex: 0 0 100px; height: 100px; background: var(--corga-logo-image) center / contain no-repeat; }
+.conference-emblem { display: block; flex: 0 0 110px; height: 110px; border: 1px solid currentColor; border-radius: 50%; opacity: .35; position: relative; margin-inline: 30px; transform: rotate(-25deg); }
+.conference-emblem::before, .conference-emblem::after, .conference-emblem span { content: ''; position: absolute; inset: 14px -15px; border: 1px solid currentColor; border-radius: 50%; }
+.conference-emblem::after { transform: rotate(60deg); }
+.conference-emblem span { transform: rotate(120deg); }
+.site-navigation { background: var(--corga-surface); border-block: 1px solid var(--corga-border); }
+.site-navigation-inner { gap: 6px; padding-block: 8px; flex-wrap: wrap; }
+.site-navigation a, .site-navigation button, .site-admin-navigation a { color: var(--corga-muted); border-radius: 6px; }
+.site-navigation a.active, .site-admin-navigation a.active { color: var(--corga-primary); background: var(--corga-tint); box-shadow: inset 0 -2px var(--corga-primary); }
+.nav-spacer { flex: 1; }
+.site-admin-navigation { background: var(--corga-tint); border-bottom: 1px solid var(--corga-border); }
+.workspace-label { font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--corga-muted); margin-right: 12px; }
+.site-footer { border-top: 1px solid var(--corga-border); background: var(--corga-surface); }
+.site-footer-inner { padding-block: 28px; justify-content: space-between; font-size: 12px; }
+.footer-heading { font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+.corga-credit { display: inline-flex; flex-shrink: 0; }
+.corga-credit img { object-fit: contain; }
+@media (max-width: 700px) {
+  .site-masthead, .conference-banner-inner, .site-navigation-inner, .site-footer-inner { padding-inline: 16px; }
+  .site-host, .conference-emblem { display: none; }
+  .site-masthead { padding-block: 18px; }
+  .site-brand { gap: 10px; }
+  .site-brand span { padding-left: 10px; font-size: 9px; letter-spacing: 1px; }
+  .conference-banner-inner { min-height: 190px; padding-block: 28px; gap: 16px; }
+  .conference-logo { flex-basis: 60px; height: 60px; }
+  .site-navigation-inner { gap: 0; }
+  .site-navigation a, .site-navigation button { padding-inline: 10px; font-size: 12px; }
+  .nav-spacer { display: none; }
+  .site-footer-inner { flex-wrap: wrap; gap: 20px; }
+}

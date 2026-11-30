@@ -1,20 +1,4 @@
-<mat-toolbar color="primary">
-  <span>corga</span>
-  @for (l of publicLinks; track l.path) {
-    <a mat-button [routerLink]="l.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ l.label }}</a>
-  }
-  <span class="spacer"></span>
-  @if (auth.loggedIn()) {
-    <button mat-button (click)="logout()">Log out</button>
-  } @else {
-    <a mat-button routerLink="/admin/login">Admin</a>
-  }
-</mat-toolbar>
-@if (auth.loggedIn()) {
-  <nav class="admin">
-    @for (l of adminLinks; track l.path) {
-      <a mat-button [routerLink]="l.path" routerLinkActive="active">{{ l.label }}</a>
-    }
-  </nav>
-}
-<main><router-outlet /></main>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<app-site-header [conference]="conference()" />
+<main id="main-content" tabindex="-1"><router-outlet /></main>
+<app-site-footer [conference]="conference()" />

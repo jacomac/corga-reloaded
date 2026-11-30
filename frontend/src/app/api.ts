@@ -8,6 +8,7 @@ export interface Config {
   deadlineForReviews: string; notificationOfAcceptance: string; registrationFee: string;
   registrationFeeStudent: string; paymentMethods: string[]; registrationOptions: string[];
   allowedFileExtensions: string[];
+  contactEmail?: string;
 }
 export interface PersonInput {
   personTitle?: string; firstName: string; lastName: string; organization: string; department?: string;

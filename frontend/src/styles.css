@@ -1,1 +1,44 @@
-/* You can add global styles to this file, and also import other style files */
+*, *::before, *::after { box-sizing: border-box; }
+a { color: var(--corga-primary); text-underline-offset: 4px; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--corga-focus); outline-offset: 4px; }
+h1, h2, h3 { color: var(--corga-ink); line-height: 1.2; }
+h1, h2 { font-family: var(--corga-heading-font); font-weight: 400; letter-spacing: -.7px; }
+h2 { font-size: clamp(28px, 4vw, 38px); margin: 0 0 24px; }
+h3 { font-size: 18px; font-weight: 600; margin: 32px 0 18px; }
+p { margin: 0 0 20px; }
+small { color: var(--corga-muted); }
+hr { border: 0; border-top: 1px solid var(--corga-border); margin: 28px 0; }
+button, input, select, textarea { font: inherit; }
+button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+textarea { line-height: 1.6; }
+::selection { color: var(--corga-ink); background: var(--corga-tint); }
+
+.eyebrow { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 1.8px; color: var(--corga-primary); }
+.mat-mdc-card { border: 1px solid var(--corga-border); margin-bottom: 24px; }
+.mat-mdc-card-header { padding: 28px 32px 0; }
+.mat-mdc-card-title { font-family: var(--corga-heading-font) !important; font-size: 30px !important; font-weight: 400 !important; line-height: 1.25 !important; }
+.mat-mdc-card-subtitle { margin-top: 8px; color: var(--corga-muted); }
+.mat-mdc-card-content { padding: 24px 32px; }
+.mat-mdc-card-content:first-child { padding-top: 28px; }
+.mat-mdc-card-content:last-child { padding-bottom: 32px; }
+.mat-mdc-form-field { max-width: 100%; margin-right: 12px; vertical-align: top; }
+.mat-mdc-form-field.full, app-person-form .mat-mdc-form-field { margin-right: 0; }
+.mat-mdc-form-field-hint { color: var(--corga-muted); }
+.mat-mdc-button-base { letter-spacing: .1px; }
+.mat-mdc-unelevated-button, .mat-mdc-outlined-button { min-height: 44px; }
+.mat-mdc-table { background: var(--corga-surface) !important; border: 1px solid var(--corga-border); border-radius: 12px; border-spacing: 0; overflow: hidden; }
+.mat-mdc-header-row { background: var(--corga-field); }
+.mat-mdc-header-cell { color: var(--corga-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.mat-mdc-cell { padding-top: 18px !important; padding-bottom: 18px !important; line-height: 1.6; }
+.mat-mdc-row:hover { background: var(--corga-page); }
+.mat-expansion-panel { border: 1px solid var(--corga-border); box-shadow: none !important; }
+input[type="file"] { max-width: 100%; padding: 16px; border: 1px dashed var(--corga-muted); border-radius: 8px; background: var(--corga-page); margin-bottom: 10px; }
+input[type="file"]::file-selector-button { border: 0; border-radius: 6px; background: var(--corga-tint); color: var(--corga-primary); font: inherit; padding: 8px 14px; margin-right: 12px; cursor: pointer; }
+
+@media (max-width: 600px) {
+  .mat-mdc-card-header { padding: 24px 20px 0; }
+  .mat-mdc-card-content { padding: 20px; }
+  .mat-mdc-card-content:last-child { padding-bottom: 24px; }
+  .mat-mdc-card-title { font-size: 26px !important; }
+}

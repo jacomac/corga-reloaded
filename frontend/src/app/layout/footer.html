@@ -1,0 +1,13 @@
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div>
+      <p class="footer-heading">{{ conference()?.organizingInstitution || 'Conference organiser' }}</p>
+      @if (contactLink(); as href) {
+        <a [href]="href">Contact conference organisers <span aria-hidden="true">&nearr;</span></a>
+      }
+    </div>
+    <a class="corga-credit" href="https://github.com/jacomac/corga-reloaded">
+      <img src="corga-powered-by.png" width="128" height="41" alt="Powered by corga">
+    </a>
+  </div>
+</footer>

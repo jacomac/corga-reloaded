@@ -1,0 +1,83 @@
+@if (c(); as c) {
+  <section class="hero" aria-labelledby="welcome-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="small-line" aria-hidden="true"></span> A meeting of curious minds</p>
+      <h1 id="welcome-title">Good ideas deserve<br>a shared space.</h1>
+      <p class="hero-description">Share your research. Discover new perspectives.<br class="desktop-break"> Be part of the conversation.</p>
+      <div class="hero-actions">
+        <a mat-flat-button routerLink="/submit">Submit your paper <span aria-hidden="true">&nearr;</span></a>
+        <a mat-stroked-button routerLink="/register">Register to attend</a>
+      </div>
+    </div>
+    <aside class="conference-summary" aria-label="At a glance">
+      <p class="eyebrow">At a glance</p>
+      <h2>{{ c.name }}</h2>
+      <dl>
+        <div><dt>When</dt><dd>{{ c.time }}</dd></div>
+        <div><dt>Where</dt><dd>{{ c.place }}</dd></div>
+        <div><dt>Hosted by</dt><dd>{{ c.organizingInstitution }}</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="participate" aria-labelledby="participate-title">
+    <div class="section-heading">
+      <div><p class="eyebrow">Your next chapter</p><h2 id="participate-title">Take part in the exchange.</h2></div>
+      <p>From the first idea to the final discussion,<br>your conference journey starts here.</p>
+    </div>
+    <div class="journey-grid">
+      <a class="journey-card" routerLink="/submit">
+        <div class="card-top"><span class="card-number">01 / Contribute</span><span class="card-arrow" aria-hidden="true">&nearr;</span></div>
+        <h3>Bring your ideas.</h3>
+        <p>Share your findings with fellow researchers. Submit a paper or update an existing submission.</p>
+        <span class="card-link">Submit paper <span aria-hidden="true">&rarr;</span></span>
+      </a>
+      <a class="journey-card" routerLink="/register">
+        <div class="card-top"><span class="card-number">02 / Connect</span><span class="card-arrow" aria-hidden="true">&nearr;</span></div>
+        <h3>Find your community.</h3>
+        <p>Join the people moving research forward. Register for the conference and plan your participation.</p>
+        <span class="card-link">Registration <span aria-hidden="true">&rarr;</span></span>
+      </a>
+      <a class="journey-card" routerLink="/programme">
+        <div class="card-top"><span class="card-number">03 / Discover</span><span class="card-arrow" aria-hidden="true">&nearr;</span></div>
+        <h3>See what unfolds.</h3>
+        <p>Explore the talks, research, and conversations in the conference programme once it is published.</p>
+        <span class="card-link">View programme <span aria-hidden="true">&rarr;</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="details-grid" aria-label="Conference essentials">
+    <div class="dates-panel">
+      <p class="eyebrow">Mark your calendar</p>
+      <h2>Dates to remember</h2>
+      <dl class="dates">
+        <div><dt><span class="date-dot" aria-hidden="true"></span>Paper submission deadline</dt><dd>{{ c.closingDate }}</dd></div>
+        <div><dt><span class="date-dot" aria-hidden="true"></span>Review deadline</dt><dd>{{ c.deadlineForReviews }}</dd></div>
+        <div><dt><span class="date-dot" aria-hidden="true"></span>Notification of acceptance</dt><dd>{{ c.notificationOfAcceptance }}</dd></div>
+      </dl>
+    </div>
+    <div class="fees-panel">
+      <p class="eyebrow">Make room for discovery</p>
+      <h2>Join us at the conference.</h2>
+      <dl class="fees">
+        <div><dt>Regular registration</dt><dd>{{ c.registrationFee }}</dd></div>
+        <div><dt>Student registration</dt><dd>{{ c.registrationFeeStudent }}</dd></div>
+      </dl>
+      <a routerLink="/register">Complete your registration <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </section>
+} @else if (error()) {
+  <section class="load-state" role="alert">
+    <p class="eyebrow">Conference information</p>
+    <h1>We couldn't load the conference.</h1>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button (click)="load()">Try again</button>
+  </section>
+} @else {
+  <section class="load-state" role="status" aria-live="polite">
+    <p class="eyebrow">Welcome to corga</p>
+    <h1>Good ideas start with a connection.</h1>
+    <p>Loading conference details...</p>
+  </section>
+}

@@ -69,6 +69,7 @@ public class PublicController {
                 Map.entry("registrationFeeStudent", c.registrationFeeStudent()),
                 Map.entry("paymentMethods", c.paymentMethods()),
                 Map.entry("registrationOptions", c.registrationOptions()),
+                Map.entry("contactEmail", props.mail().administrator()),
                 Map.entry("allowedFileExtensions", props.upload().allowedExtensions()));
     }
 

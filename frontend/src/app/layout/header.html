@@ -1,0 +1,49 @@
+<header class="site-header">
+  <div class="site-masthead">
+    <a class="site-brand" routerLink="/" aria-label="corga home">
+      <img class="site-brand-logo" src="corga-logo.jpg" width="44" height="44" alt="">
+      corga<span>Conference organiser</span>
+    </a>
+    @if (conference(); as c) {
+      <span class="site-host">{{ c.organizingInstitution }}</span>
+    }
+  </div>
+  <div class="conference-banner">
+    <div class="conference-banner-inner">
+      <span class="conference-logo" aria-hidden="true"></span>
+      <div class="conference-identity">
+        <p class="eyebrow">Research. Exchange. Discovery.</p>
+        <p class="conference-name">{{ conference()?.name || 'Conference organiser' }}</p>
+        @if (conference(); as c) {
+          <p class="conference-location">{{ c.time }} <span aria-hidden="true">&middot;</span> {{ c.place }}</p>
+        }
+      </div>
+      <span class="conference-emblem" aria-hidden="true"><span></span></span>
+    </div>
+  </div>
+  <nav class="site-navigation" aria-label="Main navigation">
+    <div class="site-navigation-inner">
+      @for (l of publicLinks; track l.path) {
+        <a mat-button [routerLink]="l.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }">{{ l.label }}</a>
+      }
+      <span class="nav-spacer"></span>
+      @if (auth.loggedIn()) {
+        <button mat-button (click)="logout()">Log out</button>
+      } @else {
+        <a mat-button routerLink="/admin/login" routerLinkActive="active"
+          ariaCurrentWhenActive="page">Administration</a>
+      }
+    </div>
+  </nav>
+</header>
+@if (auth.loggedIn()) {
+  <nav class="site-admin-navigation" aria-label="Administration">
+    <div class="site-navigation-inner">
+      <span class="workspace-label">Workspace</span>
+      @for (l of adminLinks; track l.path) {
+        <a mat-button [routerLink]="l.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ l.label }}</a>
+      }
+    </div>
+  </nav>
+}
