@@ -1,71 +1,38 @@
-# corga – conference organizer (Angular + Spring Boot)
+# <img src="frontend/public/corga-logo.jpg" alt="" width="36" align="top"> corga, the conference organizer
 
-Migration of the original JSP/servlet *corga* to:
+_corga_ is an open-source web application for organizing academic conferences, from the call for papers through
+peer review and programme publication to participant registration and event-day badges. Authors submit and update
+papers, reviewers complete reviews through private links, and organizers manage the workflow from an administration
+area.
 
-- `backend/` – Spring Boot 3.5 / Java 21 REST service (JdbcTemplate, **unchanged DB layout**)
-- `frontend/` – Angular + [Angular Material](https://material.angular.dev/). The former Java Web Start
-  programme publisher is now the admin page *Programme* (plus *Speeches*), plain Angular only.
+The application also supports invited speeches, public programme publication, registration fees and options,
+registration confirmations, invoice PDFs, and printable badge sheets. It is built with an Angular frontend and a
+Spring Boot REST backend.
 
-No Struts-style actions and no JSPs/server-side views are used.
+## A conference lifecycle with corga
 
-## Build and run
+The flow below shows the main stages supported by the application. Registration can overlap with paper review and
+programme preparation; event announcements and broader outreach are handled by organizers using their usual
+channels.
 
+```mermaid
+flowchart LR
+    A["Plan and announce<br/>the event"] --> B["Collect paper<br/>submissions"]
+    B --> C["Assign reviewers<br/>and review papers"]
+    C --> D["Decide and build<br/>the programme"]
+    D --> E["Publish the<br/>programme"]
+    A --> F["Register<br/>participants"]
+    F --> G["Issue invoices<br/>and follow up externally"]
+    E --> H["Welcome attendees<br/>at the event"]
+    G --> I["Print badges"]
+    I --> H
 ```
-cd frontend && npm install && npm run build        # produces frontend/dist
-cd ../backend && mvn package                        # bundles the Angular app into the jar (Maven 3.9+, JDK 21)
-java -jar target/corga-backend-3.0.0-SNAPSHOT.jar   # http://localhost:8080
-```
 
-Development: `mvn spring-boot:run` in `backend/` and `npm start` in `frontend/` (http://localhost:4200, proxies `/api`).
+## Guides
 
-### Java setup on Windows (PowerShell)
-
-Maven must run with **JDK 21 or newer**. Check `mvn -version` for the
-Java version Maven actually uses; the compiler's `release 21` log line alone does not confirm this.
-An older JDK cannot compile records, text blocks, or switch arrows and can produce misleading syntax errors.
-
-## Database
-
-The schema keeps the original tables/columns. On start the schema and seed data are created automatically
-if `k_countries` is missing (disable with `corga.db.init=never`).
-Automatic setup also ensures that `papers.password` has a unique constraint, including
-on existing installations. Startup fails if duplicate stored passwords prevent this;
-resolve them explicitly rather than allowing a password to identify multiple papers.
-Sequential duplicate submissions and database constraint violations from concurrent
-submissions both return a clear "password already in use" error.
-
-| Server | How |
-|---|---|
-| HSQLDB (default) | file DB `./data/corgadb`, nothing to do |
-| MySQL / MariaDB | `--spring.profiles.active=mysql`, env `CORGA_DB_URL`, `CORGA_DB_USER`, `CORGA_DB_PASSWORD` |
-| MS SQL Server | `--spring.profiles.active=mssql`, same env variables |
-
-Manual setup scripts: `backend/src/main/resources/db/{hsqldb,mysql,mssql}/schema.sql` and `db/data.sql`.
-Existing installations with `corga.db.init=never` must apply
-`backend/src/main/resources/db/unique-paper-password.sql` once, after resolving any duplicate
-values. New schemas already include the constraint. Existing legacy plaintext paper
-passwords remain supported by the submission pre-check.
-Note: only HSQLDB has been tested; the MySQL and MSSQL scripts have not been run against real servers.
-
-## Configuration
-
-See `backend/src/main/resources/application.yml` (`corga.*`: conference data, mail/SMTP, file storage, upload
-limits, admin credentials, token secret, deployment URL/CORS). Without an SMTP host, mails are only logged.
-**Change the admin password (default admin/change-me) and the token secret before production use.**
-
-## Branding and templates
-
-The default frontend reinterprets the legacy steel-blue header/footer and reuses the original
-corga logos and a vector-redrawn favicon (with a transparent background). Edit `frontend/public/theme.css` for
-colours, fonts, banner/logo imagery, and layout styling. Replace
-`frontend/src/app/shared/site-header/header.html` and
-`frontend/src/app/shared/site-footer/footer.html` to change the shared templates, then rebuild.
-See [frontend customisation](frontend/README.md#customise-a-deployment) for details, including
-external theme files that can be changed without rebuilding the JAR.
-
-## Usage overview
-
-- Public: paper submission/update (by paper password), registration, published programme.
-- Reviewers: link mailed by the organisers, `/review/{id}?token=…`.
-- Admin (`/admin`, HTTP Basic credentials): papers, reviewers, assignments, ranking, participants (invoice/badge PDFs),
-  SQL views (+CSV), programme publisher (preview, publish/unpublish), invited speeches.
+1. [Deployment](docs/deployment.md) — production setup with nginx or Apache, HTTPS, and Let's Encrypt.
+2. [Customising and branding](docs/customising-and-branding.md) — configure an event's details, colours, logos, and templates.
+3. [Conference administration](docs/conference-administration.md) — submissions, reviews, programme, registration,
+   invoices, and badges.
+4. [Development](docs/development.md) — prerequisites, recommended development setup, build and run, tests,
+   configuration, and database details.
