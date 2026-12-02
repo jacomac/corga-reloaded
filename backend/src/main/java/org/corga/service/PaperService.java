@@ -1,6 +1,8 @@
 package org.corga.service;
 
 import java.io.IOException;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Map;
 
 import org.corga.config.CorgaProperties;
@@ -29,19 +31,33 @@ public class PaperService {
     private final FileStorageService files;
     private final MailService mail;
     private final CorgaProperties props;
+    private final Clock clock;
 
     public PaperService(PaperRepository papers, PeopleRepository people, TokenService tokens,
-            FileStorageService files, MailService mail, CorgaProperties props) {
+            FileStorageService files, MailService mail, CorgaProperties props, Clock clock) {
         this.papers = papers;
         this.people = people;
         this.tokens = tokens;
         this.files = files;
         this.mail = mail;
         this.props = props;
+        this.clock = clock;
+    }
+
+    public boolean submissionsOpen() {
+        return !LocalDate.now(clock).isAfter(props.paperSubmissionDeadline());
+    }
+
+    private void ensureSubmissionsOpen() {
+        if (!submissionsOpen()) {
+            throw new IllegalArgumentException("Submission Deadline reached. Paper submissions to the "
+                    + props.conference().name() + " are no longer possible.");
+        }
     }
 
     @Transactional
     public Paper submit(SubmissionRequest req, MultipartFile file) throws IOException {
+        ensureSubmissionsOpen();
         PaperInput p = req.paper();
         if (papers.findByPassword(tokens.passwordCandidates(p.password())).isPresent()) {
             throw new IllegalArgumentException(PASSWORD_IN_USE);
@@ -67,6 +83,7 @@ public class PaperService {
 
     @Transactional
     public Paper update(int paperId, String password, SubmissionRequest req, MultipartFile file) throws IOException {
+        ensureSubmissionsOpen();
         Paper paper = access(password).paper();
         if (paper.paperId() != paperId) {
             throw new SecurityException("The password does not belong to this paper.");
@@ -93,7 +110,8 @@ public class PaperService {
                 Best regards,
                 The Conference Organizers <##admin##>
                 """, Map.of("first", first, "last", last, "title", p.title(), "what",
-                update ? "updated" : "submitted", "conference", c.name(), "closing", c.closingDate(),
+                update ? "updated" : "submitted", "conference", c.name(), "closing",
+                c.deadlineForPaperSubmissions(),
                 "admin", props.mail().administrator()));
         mail.send(email, (update ? "Paper updated: " : "Paper submitted: ") + c.name(), body);
         mail.send(props.mail().organizer(), "Paper " + (update ? "update" : "submission") + ": " + p.title(),

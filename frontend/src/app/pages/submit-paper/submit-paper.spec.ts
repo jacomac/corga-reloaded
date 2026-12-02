@@ -26,7 +26,7 @@ describe('SubmitPaperPage', () => {
     fixture = TestBed.createComponent(SubmitPaperPage);
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('/api/config').flush({});
+    http.expectOne('/api/config').flush({ name: 'Example Conference', submissionsOpen: true });
     http.expectOne('/api/countries').flush([]);
     vi.useFakeTimers();
   });
@@ -138,6 +138,17 @@ describe('SubmitPaperPage', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).not.toContain('Generate password');
+  });
+
+  it('replaces submission and update controls with the configured deadline message when closed', () => {
+    fixture.componentInstance.config.update((config) => config ? { ...config, submissionsOpen: false } : config);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('corga-info-box')?.textContent)
+      .toContain('Submission Deadline reached. Paper submissions to the Example Conference are no longer possible.');
+    expect(element.querySelector('form')).toBeNull();
+    expect(element.textContent).not.toContain('Load submission');
   });
 
   it('labels the paper upload as required only for new submissions', () => {

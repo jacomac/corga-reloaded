@@ -4,9 +4,9 @@ import { Router, CanActivateFn } from '@angular/router';
 
 export interface Country { id: number; country: string; }
 export interface Config {
-  name: string; organizingInstitution: string; place: string; time: string; closingDate: string;
+  name: string; organizingInstitution: string; place: string; time: string; deadlineForPaperSubmissions: string;
   deadlineForReviews: string; notificationOfAcceptance: string; registrationFee: string;
-  registrationFeeStudent: string; paymentMethods: string[]; registrationOptions: string[];
+  registrationFeeStudent: string; submissionsOpen: boolean; paymentMethods: string[]; registrationOptions: string[];
   allowedFileExtensions: string[];
   contactEmail?: string;
 }

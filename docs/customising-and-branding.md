@@ -10,7 +10,7 @@ Configure these `corga.conference.*` values in `backend/src/main/resources/appli
 set the corresponding `CORGA_CONFERENCE_*` environment variables on the deployed server:
 
 - `name`, `organizing-institution`, `place`, and `time`
-- `closing-date`, `deadline-for-reviews`, and `notification-of-acceptance`
+- `deadline-for-paper-submissions`, `deadline-for-reviews`, and `notification-of-acceptance`
 - `registration-fee` and `registration-fee-student`
 - `payment-methods` and `registration-options`
 
@@ -20,7 +20,8 @@ organizer address receives notifications about submissions and registrations. Co
 otherwise messages are written to the application log.
 
 These settings populate the home page, registration form, programme heading, invoice PDF, and generated emails.
-The configured dates are displayed and included in messages; they do not automatically disable paper submissions.
+Set `deadline-for-paper-submissions` as an ISO date (`yyyy-MM-dd`); paper submissions and updates remain open
+through that date and are rejected starting the following day.
 
 ## Change colours, fonts, and imagery
 

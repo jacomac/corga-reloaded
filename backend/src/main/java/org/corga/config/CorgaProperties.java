@@ -1,5 +1,7 @@
 package org.corga.config;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -23,7 +25,7 @@ public record CorgaProperties(
             String organizingInstitution,
             String place,
             String time,
-            String closingDate,
+            String deadlineForPaperSubmissions,
             String deadlineForReviews,
             String notificationOfAcceptance,
             String registrationFee,
@@ -38,4 +40,14 @@ public record CorgaProperties(
     public record Upload(@DefaultValue("pdf,ps,rtf,doc,docx,ppt,pptx,zip,tar,gz,tgz") List<String> allowedExtensions) {}
 
     public record Security(String adminUser, String adminPassword, String tokenSecret) {}
+
+    public LocalDate paperSubmissionDeadline() {
+        try {
+            return LocalDate.parse(conference.deadlineForPaperSubmissions());
+        } catch (DateTimeParseException e) {
+            throw new IllegalStateException(
+                    "corga.conference.deadline-for-paper-submissions must use ISO format yyyy-MM-dd.",
+                    e);
+        }
+    }
 }

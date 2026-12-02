@@ -63,10 +63,12 @@ public class PublicController {
         var c = props.conference();
         return Map.ofEntries(Map.entry("name", c.name()), Map.entry("organizingInstitution",
                 c.organizingInstitution()), Map.entry("place", c.place()), Map.entry("time", c.time()),
-                Map.entry("closingDate", c.closingDate()), Map.entry("deadlineForReviews", c.deadlineForReviews()),
+                Map.entry("deadlineForPaperSubmissions", c.deadlineForPaperSubmissions()),
+                Map.entry("deadlineForReviews", c.deadlineForReviews()),
                 Map.entry("notificationOfAcceptance", c.notificationOfAcceptance()),
                 Map.entry("registrationFee", c.registrationFee()),
                 Map.entry("registrationFeeStudent", c.registrationFeeStudent()),
+                Map.entry("submissionsOpen", papers.submissionsOpen()),
                 Map.entry("paymentMethods", c.paymentMethods()),
                 Map.entry("registrationOptions", c.registrationOptions()),
                 Map.entry("contactEmail", props.mail().administrator()),

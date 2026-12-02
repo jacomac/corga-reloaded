@@ -12,8 +12,9 @@ home page then shows the event details and links to paper submission, registrati
 public site URL through your usual mailing lists, conference directories, and social channels.
 
 corga does not provide a general event-announcement or mailing-list campaign tool. The configured paper-submission
-deadline is displayed and included in submitter emails, but submissions are not automatically closed on that date;
-the organizers must manage intake and communicate any closure.
+deadline is displayed and included in submitter emails. New submissions and updates are accepted through the
+configured deadline date; after that date, the submission form is replaced by a closure notice and the API rejects
+submission attempts.
 
 ## 2. Receive and manage scientific papers
 

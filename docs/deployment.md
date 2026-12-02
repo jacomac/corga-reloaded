@@ -100,7 +100,7 @@ corga:
     organizing-institution: Example University
     place: Example City
     time: 10-12 September 2027
-    closing-date: "2027-06-01"
+    deadline-for-paper-submissions: "2027-06-01"
     deadline-for-reviews: "2027-07-01"
     notification-of-acceptance: "2027-07-15"
     registration-fee: 250 EUR

@@ -36,7 +36,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:hsqldb:mem:corgatest",
         "corga.storage.directory=target/test-files",
-        "corga.security.admin-password=secret"})
+        "corga.security.admin-password=secret",
+        "corga.conference.deadline-for-paper-submissions=2099-12-31"})
 @AutoConfigureMockMvc
 class CorgaFlowTest {
 
@@ -53,7 +54,9 @@ class CorgaFlowTest {
     @Test
     void fullWorkflow() throws Exception {
         mvc.perform(get("/api/config")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.contactEmail").value("admin@example.org"));
+                .andExpect(jsonPath("$.contactEmail").value("admin@example.org"))
+                .andExpect(jsonPath("$.deadlineForPaperSubmissions").value("2099-12-31"))
+                .andExpect(jsonPath("$.submissionsOpen").value(true));
         mvc.perform(get("/api/countries")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()", greaterThan(200)))
                 .andExpect(jsonPath("$[?(@.country=='Angola')]").exists());

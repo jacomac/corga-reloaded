@@ -22,6 +22,7 @@ export class SubmitPaperPage implements OnInit, OnDestroy {
   private snack = inject(MatSnackBar);
   countries = signal<Country[]>([]);
   config = signal<Config | null>(null);
+  submissionClosedMessage = signal<string | null>(null);
   editing = signal(false);
   paper = signal<Paper | null>(null);
   done = signal<Paper | null>(null);
@@ -51,6 +52,15 @@ export class SubmitPaperPage implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.hidePassword();
+  }
+
+  submissionClosed() {
+    return this.config()?.submissionsOpen === false || this.submissionClosedMessage() !== null;
+  }
+
+  submissionDeadlineMessage() {
+    return this.submissionClosedMessage()
+      ?? `Submission Deadline reached. Paper submissions to the ${this.config()?.name ?? 'conference'} are no longer possible.`;
   }
 
   async generatePassword() {
@@ -118,7 +128,15 @@ export class SubmitPaperPage implements OnInit, OnDestroy {
       : this.api.submitPaper(body, this.file!);
     req.subscribe({
       next: (p) => { this.done.set(p); this.busy.set(false); },
-      error: (e) => { this.busy.set(false); this.snack.open(errorText(e), 'OK', { duration: 6000 }); },
+      error: (e) => {
+        this.busy.set(false);
+        const message = errorText(e);
+        if (message.startsWith('Submission Deadline reached.')) {
+          this.submissionClosedMessage.set(message);
+          return;
+        }
+        this.snack.open(message, 'OK', { duration: 6000 });
+      },
     });
   }
 }

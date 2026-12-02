@@ -1,6 +1,9 @@
 <mat-card>
   <mat-card-header><mat-card-title>{{ editing() ? 'Update your paper' : 'Submit a paper' }}</mat-card-title></mat-card-header>
   <mat-card-content>
+    @if (submissionClosed()) {
+      <corga-info-box>{{ submissionDeadlineMessage() }}</corga-info-box>
+    } @else {
     @if (!editing() && !done()) {
       <p>Already submitted? Enter your password to modify your submission:</p>
       <div class="row">
@@ -90,6 +93,7 @@
         <p><button mat-flat-button type="submit" [disabled]="form.invalid || busy()">
           {{ editing() ? 'Update' : 'Submit' }}</button></p>
       </form>
+    }
     }
   </mat-card-content>
 </mat-card>
